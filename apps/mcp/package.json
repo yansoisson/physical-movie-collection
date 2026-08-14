@@ -6,9 +6,7 @@
   "description": "MCP server for adding discs to the collection from outside the app — a receipt, a note, a list.",
   "scripts": {
     "start": "tsx src/index.ts",
-    "typecheck": "tsc --noEmit",
-    "mcp": "tsx apps/mcp/src/index.ts",
-    "mcp:smoke": "node apps/mcp/smoke-test.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.0",

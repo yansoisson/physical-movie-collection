@@ -1,10 +1,24 @@
-/* TEMPORARY end-to-end check of the MCP server against the emulator. */
+/**
+ * End-to-end check of the MCP server.
+ *
+ * The server is pinned to the Firestore emulator here, so this can never reach
+ * real data no matter where it is run from.
+ *
+ *   pnpm emulators      # in one terminal
+ *   pnpm mcp:smoke      # in another
+ */
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
+// Resolved against this file, not the working directory, so `pnpm mcp:smoke`
+// from the repo root and `node smoke-test.mjs` from here both work.
+const HERE = dirname(fileURLToPath(import.meta.url));
+
 const transport = new StdioClientTransport({
-  command: './node_modules/.bin/tsx',
-  args: ['src/index.ts'],
+  command: join(HERE, 'node_modules', '.bin', 'tsx'),
+  args: [join(HERE, 'src', 'index.ts')],
   env: { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' },
   stderr: 'inherit',
 });

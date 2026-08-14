@@ -26,7 +26,8 @@
     "deploy:hosting": "pnpm build && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "test:rules": "node scripts/test-rules.mjs",
-    "emulators": "firebase emulators:start --only auth,firestore"
+    "emulators": "firebase emulators:start --only auth,firestore",
+    "mcp:smoke": "node apps/mcp/smoke-test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",

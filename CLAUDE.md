@@ -66,6 +66,11 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   for the same key.** The broad rule goes first, the specific one after.
 - **`cleanUrls` means the request path is `/`, never `/index.html`.** A header
   rule written for `/index.html` never matches.
+- **Text fields must never be under 16px.** iOS Safari force-zooms the page when
+  a focused field's text is smaller, and the page then pans sideways until you
+  pinch back out. Use `--text-field` (16px) for anything that takes typed
+  input. Do not "fix" it with `maximum-scale=1` — that also removes pinch-zoom
+  from anyone who needs it.
 - **Auth persistence order matters on Safari.** `getAuth()` prefers IndexedDB,
   and Safari closes IndexedDB while a page is hidden — which is what the app is
   while the sign-in popup has focus. The login succeeds and then fails to

@@ -16,6 +16,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Tapping a text field on iOS zoomed the page in and left it scrolling
+  sideways, because the fields were 15px and Safari force-zooms anything under
+  16px.
 - The collection's sort and filters reset whenever you opened a movie and came
   back, because they lived in component state that unmounted with the screen.
   They are now remembered for the browser tab.

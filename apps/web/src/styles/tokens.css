@@ -137,6 +137,12 @@
   --text-xs: 0.6875rem; /* 11px  — eyebrow labels */
   --text-sm: 0.78125rem; /* 12.5px — meta */
   --text-base: 0.9375rem; /* 15px  — body */
+  /* Anything that takes typed input. iOS Safari force-zooms the page when a
+     focused field's text is under 16px, and the page then pans sideways until
+     you pinch back out — so form controls never go below it. (Suppressing the
+     zoom with maximum-scale would work too, and would also take pinch-zoom
+     away from anyone who needs it.) */
+  --text-field: 1rem; /* 16px — do not lower */
   --text-md: 1.0625rem; /* 17px */
   --text-lg: 1.375rem; /* 22px */
   --text-xl: 1.75rem; /* 28px */

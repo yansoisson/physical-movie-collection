@@ -236,7 +236,6 @@
 
 .copyText {
   display: grid;
-  min-width: 0;
   gap: 2px;
   min-width: 0;
 }
@@ -284,7 +283,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   color: var(--ink);
-  font-size: var(--text-base);
+  font-size: var(--text-field);
   line-height: 1.5;
   resize: vertical;
 }

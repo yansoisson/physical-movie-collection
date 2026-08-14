@@ -67,8 +67,16 @@ export const useToast = () => required(use(ToastContext), 'useToast');
 
 export type AuthStatus = 'loading' | 'signed-out' | 'signed-in';
 
-/** Translated by the sign-in screen, so the provider stays language-agnostic. */
-export type AuthError = 'failed' | 'popup-blocked';
+/**
+ * `kind` is translated by the sign-in screen, so the provider stays
+ * language-agnostic. `code` is the raw Firebase code, carried through
+ * untranslated: on a self-hosted app the person seeing the error is usually
+ * the person who can fix it, and "something went wrong" tells them nothing.
+ */
+export interface AuthError {
+  kind: 'failed' | 'popup-blocked';
+  code: string | null;
+}
 
 export interface AuthContextValue {
   status: AuthStatus;

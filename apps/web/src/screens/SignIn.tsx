@@ -21,9 +21,16 @@ export function SignIn() {
         </div>
 
         {error && (
-          <p className={styles.error} role="alert">
-            {error === 'popup-blocked' ? t('auth.signIn.popupBlocked') : t('auth.signIn.error')}
-          </p>
+          <div className={styles.error} role="alert">
+            <p>
+              {error.kind === 'popup-blocked'
+                ? t('auth.signIn.popupBlocked')
+                : t('auth.signIn.error')}
+            </p>
+            {error.code && (
+              <p className={styles.errorCode}>{t('auth.signIn.errorCode', { code: error.code })}</p>
+            )}
+          </div>
         )}
 
         <Button

@@ -23,8 +23,12 @@ function errorFor(error: unknown): AuthError | null {
       : '';
 
   if (SILENT_CODES.has(code)) return null;
-  if (code === 'auth/popup-blocked') return 'popup-blocked';
-  return 'failed';
+  if (code === 'auth/popup-blocked') return { kind: 'popup-blocked', code };
+
+  // Log the whole thing: the code alone is sometimes not enough, and this is
+  // the only place the underlying failure is still visible.
+  console.error('Sign-in failed', error);
+  return { kind: 'failed', code: code || null };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

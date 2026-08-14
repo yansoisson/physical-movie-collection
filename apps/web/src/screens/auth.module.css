@@ -147,3 +147,12 @@
   font-size: var(--text-sm);
   color: var(--ink);
 }
+
+/* The raw Firebase code. Technical on purpose — whoever sees this on a
+   self-hosted instance is usually the person who can act on it. */
+.errorCode {
+  margin-top: var(--s1);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-size: var(--text-xs);
+  opacity: 0.85;
+}

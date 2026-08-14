@@ -57,6 +57,7 @@ export const en = {
   'auth.signIn.error': 'Sign-in did not complete. Try again.',
   'auth.signIn.popupBlocked':
     'Your browser blocked the sign-in window. Allow pop-ups and try again.',
+  'auth.signIn.errorCode': 'Error code: {code}',
   'auth.locked.title': 'This collection is private',
   'auth.locked.body':
     'You are signed in as {email}, but this instance only opens for its owner. Nothing here is readable until an owner adds your account.',

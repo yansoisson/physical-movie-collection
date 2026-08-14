@@ -54,6 +54,7 @@ export const de: Record<MessageKey, string> = {
   'auth.signIn.error': 'Die Anmeldung wurde nicht abgeschlossen. Versuch es noch einmal.',
   'auth.signIn.popupBlocked':
     'Dein Browser hat das Anmeldefenster blockiert. Erlaube Pop-ups und versuch es erneut.',
+  'auth.signIn.errorCode': 'Fehlercode: {code}',
   'auth.locked.title': 'Diese Sammlung ist privat',
   'auth.locked.body':
     'Du bist als {email} angemeldet, aber diese Instanz öffnet sich nur für ihre Besitzerin oder ihren Besitzer. Bis dein Konto freigeschaltet ist, bleibt hier alles verschlossen.',

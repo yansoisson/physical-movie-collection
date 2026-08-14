@@ -66,6 +66,11 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   for the same key.** The broad rule goes first, the specific one after.
 - **`cleanUrls` means the request path is `/`, never `/index.html`.** A header
   rule written for `/index.html` never matches.
+- **Auth persistence order matters on Safari.** `getAuth()` prefers IndexedDB,
+  and Safari closes IndexedDB while a page is hidden — which is what the app is
+  while the sign-in popup has focus. The login succeeds and then fails to
+  persist with "Database is closing/hidden", so a working sign-in looks broken.
+  `firebase.ts` uses `initializeAuth` with localStorage first for this reason.
 - **Never deploy a build made against the emulators.** Setting
   `VITE_FIREBASE_EMULATORS=true` in `.env.local` bakes `127.0.0.1` into the
   bundle; it works on the machine that built it and silently breaks sign-in for

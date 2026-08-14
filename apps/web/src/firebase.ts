@@ -1,5 +1,12 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  type Auth,
+} from 'firebase/auth';
 import {
   connectFirestoreEmulator,
   initializeFirestore,
@@ -57,7 +64,23 @@ function getApp(): FirebaseApp {
 
 export function getAuthClient(): Auth {
   if (!authInstance) {
-    authInstance = getAuth(getApp());
+    /*
+     * Persistence order matters, and the default order is wrong for Safari.
+     *
+     * `getAuth()` prefers IndexedDB. Safari closes IndexedDB connections while
+     * a page is hidden — which is precisely what the app is while the Google
+     * sign-in popup holds focus. The credential exchange succeeds, then
+     * persisting the user fails with "Database is closing/hidden" and the whole
+     * sign-in rejects, so a working login looks like a broken one.
+     *
+     * localStorage has no such behaviour, so it goes first and IndexedDB stays
+     * as the fallback. Choosing persistence means using `initializeAuth`, which
+     * in turn needs the popup/redirect resolver passed explicitly.
+     */
+    authInstance = initializeAuth(getApp(), {
+      persistence: [browserLocalPersistence, indexedDBLocalPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
     if (useEmulators) {
       connectAuthEmulator(authInstance, 'http://127.0.0.1:9099', { disableWarnings: true });
     }

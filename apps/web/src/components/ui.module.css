@@ -247,6 +247,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .searchIcon {
@@ -258,6 +259,7 @@
 
 .searchInput {
   width: 100%;
+  min-width: 0;
   min-height: var(--tap);
   padding: 0 var(--s10) 0 var(--s10);
   background: var(--bg-elevated);

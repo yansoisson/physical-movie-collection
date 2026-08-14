@@ -9,13 +9,26 @@
   --page-pad: max(var(--s4), var(--safe-l));
 
   flex: 1;
+  /* Lets a flex item shrink below its content, so long titles ellipsize
+     instead of widening the page. */
+  min-width: 0;
   width: 100%;
-  max-width: var(--page-max);
-  margin: 0 auto;
   padding-left: var(--page-pad);
   padding-right: var(--page-pad);
   /* Room for the bottom bar. */
   padding-bottom: calc(var(--nav-h) + var(--safe-b) + var(--s8));
+}
+
+/*
+ * The readable column.
+ *
+ * `.main` fills whatever space is left beside the rail and this centres the
+ * content within it. Capping `.main` itself would pin the column against the
+ * rail on a wide screen instead of centring it.
+ */
+.mainInner {
+  max-width: var(--page-max);
+  margin-inline: auto;
 }
 
 /* --- Bottom bar (phone) ---------------------------------------------------- */
@@ -34,6 +47,7 @@
 }
 
 .item {
+  min-width: 0;
   display: grid;
   grid-template-rows: auto auto;
   justify-items: center;
@@ -50,6 +64,10 @@
 }
 
 .itemLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 10px;
@@ -174,11 +192,13 @@
     --page-pad: var(--s8);
 
     padding-bottom: var(--s10);
-    margin: 0;
   }
+}
 
-  .mainInner {
-    max-width: var(--page-max);
-    margin: 0 auto;
+/* German labels are long. Below this width they need the tracking back. */
+@media (max-width: 420px) {
+  .itemLabel {
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
   }
 }

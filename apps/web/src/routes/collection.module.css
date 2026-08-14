@@ -64,3 +64,16 @@
   display: grid;
   gap: var(--s4);
 }
+
+/*
+ * Beside the rail the content is a centred column, not a full-bleed page, so
+ * the sticky bar and the chip scroller stop bleeding into the gutters — they
+ * would otherwise sit wider than the grid they belong to.
+ */
+@media (min-width: 900px) {
+  .toolbar,
+  .chips {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}

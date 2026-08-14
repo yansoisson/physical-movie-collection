@@ -11,6 +11,17 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /*
+   * Nothing in this app scrolls sideways.
+   *
+   * `clip` rather than `hidden`, and on the root as well as the body. Setting
+   * `overflow-x: hidden` on the body alone turns the body into a scroll
+   * container: iOS then pans the viewport sideways regardless, drags the
+   * fixed bottom bar out of view with it because iOS anchors fixed elements
+   * to the layout viewport, and breaks `position: sticky` for the toolbar.
+   * `clip` refuses the scroll without creating a scroll container.
+   */
+  overflow-x: clip;
 }
 
 body,
@@ -44,8 +55,8 @@ body {
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  /* Nothing in this app scrolls sideways. */
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   overscroll-behavior-y: none;
 }
 

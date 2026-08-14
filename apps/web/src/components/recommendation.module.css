@@ -61,10 +61,12 @@
 }
 
 .title {
+  min-width: 0;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--text-lg);
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .meta,

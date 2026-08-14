@@ -58,6 +58,7 @@
 
 .resultText {
   display: grid;
+  min-width: 0;
   gap: 1px;
   min-width: 0;
 }

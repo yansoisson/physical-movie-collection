@@ -236,6 +236,7 @@
 
 .copyText {
   display: grid;
+  min-width: 0;
   gap: 2px;
   min-width: 0;
 }
@@ -338,6 +339,7 @@
 }
 
 .historyNote {
+  min-width: 0;
   font-size: var(--text-sm);
   color: var(--ink-muted);
   overflow: hidden;

@@ -200,6 +200,7 @@
 }
 
 .rankLabel {
+  min-width: 0;
   font-size: var(--text-base);
   overflow: hidden;
   text-overflow: ellipsis;

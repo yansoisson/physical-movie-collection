@@ -1,0 +1,280 @@
+/* ===========================================================================
+   The poster wall.
+
+   Each tile carries a spine down its left edge, coloured by what is in the
+   case. A grid of them reads the way a shelf reads: you see the formats before
+   you read a single title.
+   =========================================================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s4) var(--s2);
+  margin: 0;
+}
+
+@media (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s5) var(--s3);
+  }
+}
+
+@media (min-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}
+
+.card {
+  display: grid;
+  gap: var(--s2);
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--r-poster);
+}
+
+.card:focus-visible {
+  outline-offset: 3px;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--r-poster);
+  background: var(--bg-sunken);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
+  transition: transform 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .card:hover .frame {
+    transform: translateY(-2px);
+  }
+}
+
+.card:active .frame {
+  transform: scale(0.985);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- The spine ------------------------------------------------------------- */
+
+.spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  z-index: 2;
+}
+
+@media (min-width: 760px) {
+  .spine {
+    width: 4px;
+  }
+}
+
+.spine[data-format='4k'] {
+  background: var(--fmt-4k);
+}
+
+.spine[data-format='hd'] {
+  background: var(--fmt-hd);
+}
+
+/* A combo case holds both discs, so the spine shows both. */
+.spine[data-format='combo'] {
+  background: linear-gradient(180deg, var(--fmt-4k) 0 50%, var(--fmt-hd) 50% 100%);
+}
+
+/* --- No artwork: print the title down the spine, like the real thing ------- */
+
+.fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--s3) var(--s2);
+  background: var(--bg-sunken);
+}
+
+.fallbackTitle {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  max-height: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* --- Badges ---------------------------------------------------------------- */
+
+.count {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgb(12 11 10 / 0.72);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+
+/* Zero is drawn, not written — an empty ring next to "3x" reads immediately. */
+.ring {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 19px;
+  border-radius: 4px;
+  background: rgb(12 11 10 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.ring::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+}
+
+.loanFlag {
+  position: absolute;
+  left: 8px;
+  top: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: rgb(12 11 10 / 0.72);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.loanedOut .image,
+.loanedOut .fallback {
+  opacity: 0.45;
+}
+
+/* --- Caption --------------------------------------------------------------- */
+
+.caption {
+  display: grid;
+  gap: 1px;
+  padding-right: var(--s1);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.15;
+  /* Reserve both lines so the meta line sits on the same baseline right
+     across a row, whether the title wraps or not. German titles wrap often. */
+  min-height: 2.3em;
+  letter-spacing: 0.005em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Format badge ---------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge[data-format='4k'] {
+  background: var(--fmt-4k-soft);
+  color: var(--fmt-4k);
+}
+
+.badge[data-format='hd'] {
+  background: var(--fmt-hd-soft);
+  color: var(--fmt-hd);
+}
+
+.badge[data-format='combo'] {
+  background: linear-gradient(100deg, var(--fmt-4k-soft) 0 50%, var(--fmt-hd-soft) 50% 100%);
+  color: var(--ink);
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.badgeDot[data-format='4k'] {
+  background: var(--fmt-4k);
+}
+
+.badgeDot[data-format='hd'] {
+  background: var(--fmt-hd);
+}
+
+.badgeDot[data-format='combo'] {
+  background: linear-gradient(180deg, var(--fmt-4k) 0 50%, var(--fmt-hd) 50% 100%);
+}

@@ -1,0 +1,184 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  /* Routes read this to bleed sticky bars and scrollers out to the edge. */
+  --page-pad: max(var(--s4), var(--safe-l));
+
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-left: var(--page-pad);
+  padding-right: var(--page-pad);
+  /* Room for the bottom bar. */
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + var(--s8));
+}
+
+/* --- Bottom bar (phone) ---------------------------------------------------- */
+
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--nav-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: var(--bg-blur);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-top: 1px solid var(--line);
+}
+
+.item {
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: var(--tap);
+  color: var(--ink-faint);
+  text-decoration: none;
+  transition: color 140ms var(--ease);
+}
+
+.itemActive {
+  color: var(--ink);
+}
+
+.itemLabel {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* "Add" is the one action that is always one tap away. */
+.itemAdd .itemIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* --- Side rail (desktop) --------------------------------------------------- */
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .shell {
+    flex-direction: row;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    width: var(--rail);
+    flex: none;
+    height: 100dvh;
+    padding: var(--s6) var(--s4);
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    margin-bottom: var(--s5);
+    padding: 0 var(--s2);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .spines {
+    display: flex;
+    gap: 2px;
+  }
+
+  .spines span {
+    display: block;
+    width: 3px;
+    height: 18px;
+    border-radius: 1px;
+  }
+
+  .spines span:nth-child(1) {
+    background: var(--fmt-4k);
+  }
+
+  .spines span:nth-child(2) {
+    background: var(--ink);
+  }
+
+  .spines span:nth-child(3) {
+    background: var(--fmt-hd);
+  }
+
+  .item {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: none;
+    justify-items: start;
+    align-items: center;
+    gap: var(--s3);
+    padding: 0 var(--s3);
+    height: 42px;
+    border-radius: var(--r-sm);
+  }
+
+  .item:hover {
+    background: var(--bg-sunken);
+    color: var(--ink);
+  }
+
+  .itemActive,
+  .itemActive:hover {
+    background: var(--bg-sunken);
+    color: var(--ink);
+  }
+
+  .itemLabel {
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .itemAdd .itemIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .main {
+    --page-pad: var(--s8);
+
+    padding-bottom: var(--s10);
+    margin: 0;
+  }
+
+  .mainInner {
+    max-width: var(--page-max);
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,149 @@
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--s8) + var(--safe-t)) var(--s5) calc(var(--s8) + var(--safe-b));
+}
+
+.card {
+  width: 100%;
+  max-width: 27rem;
+  display: grid;
+  gap: var(--s5);
+}
+
+.brand {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  text-align: center;
+}
+
+.spines {
+  display: flex;
+  gap: 4px;
+}
+
+.spines span {
+  display: block;
+  width: 7px;
+  height: 44px;
+  border-radius: 2px;
+}
+
+.spines span:nth-child(1) {
+  background: var(--fmt-4k);
+}
+
+.spines span:nth-child(2) {
+  background: var(--ink);
+}
+
+.spines span:nth-child(3) {
+  background: var(--fmt-hd);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 11vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  max-width: 24ch;
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+}
+
+.googleButton {
+  width: 100%;
+}
+
+.error {
+  padding: var(--s3) var(--s4);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-soft);
+  border-radius: var(--r-sm);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* --- Locked ---------------------------------------------------------------- */
+
+.lockIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  color: var(--ink-muted);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xl);
+  line-height: 1.02;
+}
+
+.body {
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+}
+
+.block {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.uid {
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-size: var(--text-sm);
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.command {
+  display: block;
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.commandPrompt {
+  color: var(--ink-faint);
+  user-select: none;
+}
+
+.footerRow {
+  display: flex;
+  justify-content: center;
+}
+
+.missingList {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s2);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}

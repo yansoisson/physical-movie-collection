@@ -1,0 +1,83 @@
+.page {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.group {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+}
+
+.control {
+  display: grid;
+  gap: var(--s2);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.dataRow {
+  display: grid;
+  gap: var(--s2);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+.email {
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.about {
+  display: grid;
+  gap: var(--s2);
+}
+
+.aboutRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  font-size: var(--text-base);
+}
+
+.aboutValue {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.credit {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+.fileInput {
+  display: none;
+}
+
+.result {
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.resultError {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

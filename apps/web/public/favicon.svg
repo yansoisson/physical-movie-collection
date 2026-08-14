@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .ink { fill: #1a1815; }
+    .uhd { fill: #a9690a; }
+    .blu { fill: #0c5fa5; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #f2f1ee; }
+      .uhd { fill: #e3a445; }
+      .blu { fill: #5aa6e8; }
+    }
+  </style>
+  <rect class="uhd" x="4" y="4" width="6" height="24" rx="1.5" />
+  <rect class="ink" x="13" y="4" width="6" height="24" rx="1.5" />
+  <rect class="blu" x="22" y="4" width="6" height="24" rx="1.5" />
+</svg>

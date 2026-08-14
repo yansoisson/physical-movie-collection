@@ -1,0 +1,176 @@
+/* ===========================================================================
+   Design tokens.
+
+   Colour discipline: the interface is near-monochrome and colour is reserved
+   for one job — telling you what is physically in the case. Amber is 4K UHD,
+   Blu-ray blue is Full HD, and the two together mean a combo pack. Nothing
+   else in the app is allowed to use those hues, so a glance at a shelf of
+   posters reads as format and never as decoration.
+   =========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces — warm neutral, like the paper insert in a case. */
+  --bg: #f6f5f3;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #ecebe7;
+  --bg-scrim: rgb(26 24 21 / 0.45);
+  --bg-blur: rgb(246 245 243 / 0.82);
+
+  /* Ink */
+  --ink: #1a1815;
+  --ink-muted: #6b665f;
+  --ink-faint: #948f87;
+  --ink-inverse: #f6f5f3;
+
+  /* Lines */
+  --line: #e2dfd9;
+  --line-strong: #cdc8bf;
+
+  /* Primary action is ink, not a brand colour. */
+  --accent: #1a1815;
+  --accent-ink: #f6f5f3;
+  --accent-hover: #322e29;
+
+  /* Disc formats — the only hues in the system. */
+  --fmt-4k: #a9690a;
+  --fmt-hd: #0c5fa5;
+  --fmt-4k-soft: rgb(169 105 10 / 0.12);
+  --fmt-hd-soft: rgb(12 95 165 / 0.12);
+  /* Large chart fills read lighter than a 3px spine, so they get their own
+     steps, validated against the chart surface. In light mode the UI colours
+     already sit in the band, so they are reused unchanged. */
+  --fmt-4k-fill: #a9690a;
+  --fmt-hd-fill: #0c5fa5;
+
+  --danger: #ad2b21;
+  --danger-soft: rgb(173 43 33 / 0.1);
+  --focus: #0c5fa5;
+
+  /* Charts stay monochrome so they never compete with format colour. */
+  --chart: #3a352e;
+  --chart-soft: #c8c3ba;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --bg: #0d0d0f;
+    --bg-elevated: #17171a;
+    --bg-sunken: #08080a;
+    --bg-scrim: rgb(0 0 0 / 0.6);
+    --bg-blur: rgb(13 13 15 / 0.82);
+
+    --ink: #f2f1ee;
+    --ink-muted: #97948e;
+    --ink-faint: #6a6862;
+    --ink-inverse: #0d0d0f;
+
+    --line: #26262a;
+    --line-strong: #383840;
+
+    --accent: #f2f1ee;
+    --accent-ink: #0d0d0f;
+    --accent-hover: #d8d6d1;
+
+    --fmt-4k: #e3a445;
+    --fmt-hd: #5aa6e8;
+    --fmt-4k-soft: rgb(227 164 69 / 0.16);
+    --fmt-hd-soft: rgb(90 166 232 / 0.16);
+    --fmt-4k-fill: #c08529;
+    --fmt-hd-fill: #4f93d8;
+
+    --danger: #f2705f;
+    --danger-soft: rgb(242 112 95 / 0.14);
+    --focus: #5aa6e8;
+
+    --chart: #cfccc6;
+    --chart-soft: #3a3a40;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d0d0f;
+  --bg-elevated: #17171a;
+  --bg-sunken: #08080a;
+  --bg-scrim: rgb(0 0 0 / 0.6);
+  --bg-blur: rgb(13 13 15 / 0.82);
+
+  --ink: #f2f1ee;
+  --ink-muted: #97948e;
+  --ink-faint: #6a6862;
+  --ink-inverse: #0d0d0f;
+
+  --line: #26262a;
+  --line-strong: #383840;
+
+  --accent: #f2f1ee;
+  --accent-ink: #0d0d0f;
+  --accent-hover: #d8d6d1;
+
+  --fmt-4k: #e3a445;
+  --fmt-hd: #5aa6e8;
+  --fmt-4k-soft: rgb(227 164 69 / 0.16);
+  --fmt-hd-soft: rgb(90 166 232 / 0.16);
+  --fmt-4k-fill: #c08529;
+  --fmt-hd-fill: #4f93d8;
+
+  --danger: #f2705f;
+  --danger-soft: rgb(242 112 95 / 0.14);
+  --focus: #5aa6e8;
+
+  --chart: #cfccc6;
+  --chart-soft: #3a3a40;
+}
+
+:root {
+  /* Type ---------------------------------------------------------------- */
+  /* Condensed for titles and labels: disc spines are narrow, so spine type
+     is narrow. Archivo carries the running text. */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-ui: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.6875rem; /* 11px  — eyebrow labels */
+  --text-sm: 0.78125rem; /* 12.5px — meta */
+  --text-base: 0.9375rem; /* 15px  — body */
+  --text-md: 1.0625rem; /* 17px */
+  --text-lg: 1.375rem; /* 22px */
+  --text-xl: 1.75rem; /* 28px */
+
+  /* Space ---------------------------------------------------------------- */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+  --s14: 3.5rem;
+
+  /* Shape ---------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-poster: 8px;
+  --r-full: 999px;
+
+  --shadow-sheet: 0 -8px 40px rgb(0 0 0 / 0.18);
+  --shadow-pop: 0 8px 32px rgb(0 0 0 / 0.16);
+
+  /* Layout --------------------------------------------------------------- */
+  --tap: 44px;
+  --rail: 232px;
+  --page-max: 1180px;
+  --nav-h: 60px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+}

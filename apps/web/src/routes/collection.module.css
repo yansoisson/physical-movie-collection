@@ -1,0 +1,66 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--s2);
+  margin-inline: calc(var(--page-pad) * -1);
+  padding: var(--s2) var(--page-pad);
+  background: var(--bg);
+}
+
+/* Content should fade out under the bar, not cut off at a hard line. */
+.toolbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto 0;
+  height: 14px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+
+.chips {
+  display: flex;
+  gap: var(--s2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--page-pad) * -1);
+  padding-inline: var(--page-pad);
+  scroll-padding-inline: var(--page-pad);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.results {
+  margin: var(--s5) 0 var(--s4);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.filterGroup {
+  margin-bottom: var(--s5);
+}
+
+.filterGroupTitle {
+  display: block;
+  margin-bottom: var(--s2);
+}
+
+.filterOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.sortRow {
+  display: grid;
+  gap: var(--s2);
+}
+
+.surpriseBody {
+  display: grid;
+  gap: var(--s4);
+}

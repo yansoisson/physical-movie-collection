@@ -1,0 +1,28 @@
+.body {
+  display: grid;
+  gap: var(--s5);
+}
+
+.dateRow {
+  display: flex;
+  gap: var(--s2);
+}
+
+.dateInput {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--s2) var(--s3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+}

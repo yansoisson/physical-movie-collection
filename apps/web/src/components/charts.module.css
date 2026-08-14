@@ -1,0 +1,237 @@
+/* ===========================================================================
+   Charts.
+
+   Built from HTML boxes rather than SVG: every label is real text at a real
+   size, and the layout is responsive without a viewBox fight.
+
+   Only the shelf strip carries colour, because only the shelf strip encodes
+   format. Everything else is one series, so it is monochrome and needs no
+   legend — the section title names it.
+   =========================================================================== */
+
+/* --- Shelf strip: disc formats, part to whole ----------------------------- */
+
+.strip {
+  display: flex;
+  gap: 2px; /* the surface showing through separates the segments */
+  height: 34px;
+  margin-bottom: var(--s3);
+}
+
+.stripSegment {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 2px;
+}
+
+.stripSegment:first-child {
+  border-radius: var(--r-sm) 2px 2px var(--r-sm);
+}
+
+.stripSegment:last-child {
+  border-radius: 2px var(--r-sm) var(--r-sm) 2px;
+}
+
+.stripSegment[data-format='4k'] {
+  background: var(--fmt-4k-fill);
+}
+
+.stripSegment[data-format='hd'] {
+  background: var(--fmt-hd-fill);
+}
+
+.stripSegment[data-format='combo'] {
+  background: linear-gradient(180deg, var(--fmt-4k-fill) 0 50%, var(--fmt-hd-fill) 50% 100%);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.legendSwatch[data-format='4k'] {
+  background: var(--fmt-4k-fill);
+}
+
+.legendSwatch[data-format='hd'] {
+  background: var(--fmt-hd-fill);
+}
+
+.legendSwatch[data-format='combo'] {
+  background: linear-gradient(180deg, var(--fmt-4k-fill) 0 50%, var(--fmt-hd-fill) 50% 100%);
+}
+
+.legendValue {
+  color: var(--ink);
+}
+
+/* --- Column chart: one value per month ------------------------------------ */
+
+.columns {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 132px;
+  padding-top: var(--s8);
+}
+
+.column {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  border-radius: 3px 3px 0 0;
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.bar {
+  width: 100%;
+  min-height: 2px;
+  background: var(--chart);
+  /* Rounded at the data end, square on the baseline. */
+  border-radius: 4px 4px 0 0;
+  transition: background-color 120ms var(--ease);
+}
+
+.barEmpty {
+  background: var(--chart-soft);
+}
+
+.columnActive .bar {
+  background: var(--ink);
+}
+
+.columnValue {
+  text-align: center;
+  line-height: 1;
+  margin-bottom: 3px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  display: flex;
+  gap: 2px;
+  margin-top: var(--s2);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+.axisLabel {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 6px;
+  z-index: 5;
+  max-width: min(15rem, 68vw);
+  padding: var(--s2) var(--s3);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: var(--shadow-pop);
+}
+
+.tooltip[data-align='mid'] {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.tooltip[data-align='start'] {
+  left: 0;
+}
+
+.tooltip[data-align='end'] {
+  right: 0;
+}
+
+/* --- Rank bars: ordered magnitude with direct labels ---------------------- */
+
+.ranks {
+  display: grid;
+  gap: var(--s3);
+}
+
+.rank {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--s3) var(--s2);
+  text-decoration: none;
+  color: inherit;
+}
+
+.rankLabel {
+  font-size: var(--text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankValue {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rankTrack {
+  display: block;
+  grid-column: 1 / -1;
+  height: 8px;
+  background: var(--chart-soft);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rankFill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--chart);
+  /* Rounded at the data end, square at the origin. */
+  border-radius: 0 4px 4px 0;
+}
+
+.empty {
+  padding: var(--s4) 0;
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}

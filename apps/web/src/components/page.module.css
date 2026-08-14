@@ -1,0 +1,112 @@
+.header {
+  padding-top: calc(var(--s6) + var(--safe-t));
+  padding-bottom: var(--s3);
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+
+.subtitle {
+  margin-top: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  flex: none;
+  /* Pull icon buttons out to the optical edge. */
+  margin-right: calc(var(--s2) * -1);
+  margin-top: -6px;
+}
+
+.section {
+  margin-bottom: var(--s8);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.sectionAside {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+/* A back link that sits above a detail page title. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: var(--tap);
+  margin-left: calc(var(--s3) * -1);
+  padding: 0 var(--s3);
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--ink);
+    background: var(--bg-sunken);
+  }
+}
+
+.centred {
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.loadingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}

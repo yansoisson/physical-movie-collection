@@ -1,0 +1,615 @@
+/* ===========================================================================
+   Shared primitives.
+
+   No pills anywhere. Everything is a soft rectangle, because everything in
+   this app's world — a case, a sleeve, a printed label — is a soft rectangle.
+   =========================================================================== */
+
+/* --- Button --------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  padding: 0 var(--s4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-weight: 500;
+  font-size: var(--text-base);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    color 140ms var(--ease),
+    transform 90ms var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+}
+
+.secondary {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) {
+    background: var(--bg-sunken);
+  }
+}
+
+.ghost {
+  color: var(--ink-muted);
+  padding: 0 var(--s3);
+}
+
+@media (hover: hover) {
+  .ghost:hover:not(:disabled) {
+    background: var(--bg-sunken);
+    color: var(--ink);
+  }
+}
+
+.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+  }
+}
+
+.large {
+  min-height: 52px;
+  font-size: var(--text-md);
+  padding: 0 var(--s5);
+}
+
+.iconOnly {
+  width: var(--tap);
+  min-width: var(--tap);
+  padding: 0;
+}
+
+.block {
+  width: 100%;
+}
+
+/* --- Chip ----------------------------------------------------------------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 36px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-elevated);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.chipSelected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.chipCount {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* --- Segmented control ---------------------------------------------------- */
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--bg-sunken);
+  border-radius: var(--r-md);
+  width: 100%;
+}
+
+.segment {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 var(--s2);
+  border-radius: 7px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.segmentSelected {
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+/* --- Field ---------------------------------------------------------------- */
+
+.field {
+  display: block;
+}
+
+.fieldLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.fieldOptional {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--s2) var(--s3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--text-base);
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+
+.textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.select {
+  appearance: none;
+  padding-right: var(--s8);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% + 2px),
+    calc(100% - 13px) calc(50% + 2px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.fieldHint {
+  margin-top: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.fieldError {
+  margin-top: var(--s2);
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+/* --- Search input --------------------------------------------------------- */
+
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--s3);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--s10) 0 var(--s10);
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent);
+}
+
+.searchClear {
+  position: absolute;
+  right: var(--s1);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  color: var(--ink-muted);
+}
+
+/* --- Sheet ---------------------------------------------------------------- */
+
+.sheet {
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  overflow: visible;
+}
+
+.sheet::backdrop {
+  background: rgb(20 18 16 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-color-scheme: dark) {
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.62);
+  }
+}
+
+.sheetPanel {
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheetHandle {
+  flex: none;
+  width: 40px;
+  height: 4px;
+  margin: var(--s2) auto var(--s1);
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.sheetHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4) var(--s2) var(--s5);
+}
+
+.sheetTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+  letter-spacing: -0.005em;
+}
+
+.sheetBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s2) var(--s5) var(--s5);
+  padding-bottom: calc(var(--s5) + var(--safe-b));
+}
+
+.sheetFooter {
+  flex: none;
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s3) var(--s5) calc(var(--s4) + var(--safe-b));
+  border-top: 1px solid var(--line);
+  background: var(--bg-elevated);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+.sheetFooter > * {
+  flex: 1;
+}
+
+@media (min-width: 720px) {
+  .sheet {
+    max-width: 540px;
+    margin: auto;
+  }
+
+  .sheetPanel {
+    max-height: 84dvh;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+  }
+
+  .sheetHandle {
+    display: none;
+  }
+
+  .sheetHead {
+    padding-top: var(--s4);
+  }
+
+  .sheetBody,
+  .sheetFooter {
+    padding-bottom: var(--s5);
+  }
+}
+
+/* Slide up on open, where the browser supports discrete transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transition:
+      opacity 220ms var(--ease),
+      translate 260ms var(--ease),
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .sheet:not([open]) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+}
+
+/* --- Toast ---------------------------------------------------------------- */
+
+.toastRegion {
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--nav-h) + var(--safe-b) + var(--s4));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  width: min(560px, calc(100vw - var(--s8)));
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .toastRegion {
+    bottom: var(--s6);
+    left: calc(50% + var(--rail) / 2);
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-base);
+  text-align: center;
+}
+
+.toastDanger {
+  background: var(--danger);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 220ms var(--ease);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* --- Empty state ---------------------------------------------------------- */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding: var(--s14) var(--s5);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  color: var(--ink-faint);
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+
+.emptyBody {
+  max-width: 34ch;
+  color: var(--ink-muted);
+  font-size: var(--text-base);
+}
+
+/* --- Switch --------------------------------------------------------------- */
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.switchText {
+  display: grid;
+  gap: 2px;
+}
+
+.switchLabel {
+  font-size: var(--text-base);
+}
+
+.switchHint {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.switchInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switchTrack {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 46px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  border: 1px solid var(--line-strong);
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+
+.switchThumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--ink-faint);
+  transition:
+    translate 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+
+.switchInput:checked + .switchTrack {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switchInput:checked + .switchTrack .switchThumb {
+  translate: 18px 0;
+  background: var(--accent-ink);
+}
+
+.switchInput:focus-visible + .switchTrack {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --- Stars ---------------------------------------------------------------- */
+
+.stars {
+  display: inline-flex;
+  gap: var(--s1);
+}
+
+.star {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  color: var(--ink-faint);
+  transition: color 120ms var(--ease);
+}
+
+.starOn {
+  color: var(--ink);
+}
+
+.starsReadonly .star {
+  width: auto;
+  height: auto;
+}
+
+/* --- Panels and sections -------------------------------------------------- */
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: none;
+  margin: 0;
+}

@@ -86,42 +86,106 @@ You can verify all of this yourself — see [Testing](#testing).
 A Firebase project on the **free Spark plan** is enough. There are no Cloud
 Functions, no billing account and no server to run.
 
-## Quick start
+## Setting it up, from scratch
+
+Written for someone who has never used Firebase. About twenty minutes, and it
+costs nothing — everything here fits inside Google's free tier.
+
+**What you are actually doing:** Firebase is Google's hosting-and-database
+service. You will create your own Firebase project, which gives you a database
+only you can read and a web address to reach it from. This repo is the app that
+runs on top. Nobody else's copy touches yours.
+
+### 1. Install three tools
 
 ```bash
-git clone <your-fork> physical-movies
+node --version    # need 22.12 or newer — nodejs.org
+npm install -g pnpm firebase-tools
+```
+
+### 2. Make a Firebase project
+
+Go to the [Firebase console](https://console.firebase.google.com) and sign in
+with a Google account.
+
+1. **Create a project.** Any name. Turn Google Analytics **off** — it is not
+   used and only adds prompts.
+2. **Build → Authentication → Get started → Google → Enable.** Choose a support
+   email, save. This is how you will sign in. Google is the only method the app
+   offers.
+3. **Build → Firestore Database → Create database.** Pick the location closest
+   to you — it is permanent — and choose **production mode**. That starts the
+   database locked, which is what you want; step 5 replaces those rules with
+   this app's.
+4. **Project settings (the gear) → Your apps → Web (`</>`)**. Give it any
+   nickname and register it. Skip the "add the SDK" instructions that follow —
+   the next step handles it.
+
+### 3. Connect your checkout
+
+```bash
+git clone https://github.com/yansoisson/physical-movie-collection.git physical-movies
 cd physical-movies
 pnpm install
 
-# Point this checkout at your own Firebase project
-firebase login
-firebase use --add
+firebase login          # opens a browser
+firebase use --add      # pick the project you just made, call the alias "default"
+```
 
-# Fill in the config
+Now copy Firebase's settings into a local file the app reads:
+
+```bash
 cp .env.example .env.local
-firebase apps:sdkconfig WEB      # copy the values across
+firebase apps:sdkconfig WEB
 ```
 
-Two things still need doing in the Firebase console, once:
+That prints a block of values. Put each one into the matching `VITE_FIREBASE_*`
+line in `.env.local`. These are not secrets — they name your project, they do
+not open it.
 
-1. **Authentication → Sign-in method → Google → Enable.**
-2. **Firestore Database → Create database** (production mode; the rules in this
-   repo replace the default ones on your first deploy).
+### 4. Add a TMDB key
 
-Then:
+Optional, but without it you get no posters, no runtimes and no synopses, and
+watch-time statistics need runtimes.
+
+Make a free account at [themoviedb.org](https://www.themoviedb.org), then
+**Settings → API → Create → Developer**. Copy the **API Read Access Token** —
+the long string beginning `eyJ`, not the short key — into `VITE_TMDB_READ_TOKEN`
+in `.env.local`.
+
+### 5. Lock the database, then claim it
 
 ```bash
-pnpm deploy:rules   # lock the database down before anything else
-pnpm dev            # http://localhost:5173
+pnpm deploy:rules
 ```
 
-Sign in, copy the user ID from the locked screen, and claim the instance:
+Your database is now closed to everyone, including you. That is deliberate.
 
 ```bash
-pnpm claim <your-user-id>
+pnpm dev
 ```
 
-Full walkthrough, including a TMDB key: **[docs/SETUP.md](docs/SETUP.md)**.
+Open http://localhost:5173 and sign in with Google. You will land on a locked
+screen showing your user ID — that is expected. Copy it, and in a second
+terminal:
+
+```bash
+pnpm claim <the-user-id-from-the-screen>
+```
+
+Reload the page. You are in, and nobody else can get in.
+
+### 6. Put it online
+
+```bash
+pnpm deploy
+```
+
+Your app is live at `https://<your-project-id>.web.app`. Open it on your phone
+and add it to the home screen.
+
+Adding your own domain, running against local emulators, and what to do when
+something misbehaves: **[docs/SETUP.md](docs/SETUP.md)**.
 
 ## Deploying
 

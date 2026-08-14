@@ -35,3 +35,8 @@ Thumbs.db
 # firestore.rules entirely — treat it like a password.
 service-account.json
 **/service-account*.json
+
+# Receipt screenshots dropped in for import. The folder is kept, its contents
+# are personal and never committed.
+bills/*
+!bills/.gitkeep

@@ -30,3 +30,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# Firebase Admin service-account key for the MCP server. It bypasses
+# firestore.rules entirely — treat it like a password.
+service-account.json
+**/service-account*.json

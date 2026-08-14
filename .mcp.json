@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "physical-movies": {
+      "command": "node_modules/.bin/tsx",
+      "args": ["apps/mcp/src/index.ts"]
+    }
+  }
+}

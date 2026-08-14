@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **MCP server** (`apps/mcp`) for adding discs from outside the app — the case
+  it exists for is photographing a till receipt and having every film on it
+  land in the collection. Looks each line up on TMDB, adds a copy to a film
+  already owned rather than a duplicate entry, skips a receipt line it has
+  imported before, and supports `dryRun`.
+
+### Fixed
+
+- The content column sat against the sidebar instead of centring, because the
+  desktop rule overrode `margin: 0 auto`.
+- `index.html` was served with `max-age=3600`, so a deploy could take an hour
+  to reach anyone. `cleanUrls` means the request path is `/`, which never
+  matched the rule written for `/index.html`.
+- The page could pan sideways on iOS, taking the fixed bottom bar with it.
+  `overflow-x: hidden` on the body turns it into a scroll container; replaced
+  with `overflow-x: clip` on the root and the body.
+
 ## [1.0.0] — 2026-08-14
 
 First release.

@@ -156,6 +156,19 @@ Google will accept a sign-in from are two separate lists.
 | `pnpm claim`      | manage the owner allowlist               |
 | `pnpm format`     | Prettier                                 |
 
+## Importing from a receipt
+
+`apps/mcp` is an [MCP](https://modelcontextprotocol.io) server that adds discs
+from outside the app: photograph a till receipt, have an assistant read it, and
+the films land in the collection without anything being typed into a phone. It
+looks each line up on TMDB, adds a copy to a film you already own rather than a
+duplicate entry, and skips a line it has imported before.
+
+It needs a Firebase service-account key, which **bypasses `firestore.rules`
+entirely** — see [apps/mcp/README.md](apps/mcp/README.md) before setting it up.
+The repo ships a `.mcp.json`, so Claude Code offers the server when you open
+this project.
+
 ## Project layout
 
 A monorepo, so the domain logic is not welded to the web UI.
@@ -163,6 +176,7 @@ A monorepo, so the domain logic is not welded to the web UI.
 ```
 apps/
   web/                 Vite + React + TypeScript app
+  mcp/                 MCP server for importing purchases from a receipt
 packages/
   core/                framework-agnostic domain layer
     types              movies, copies, watches, wishlist, loans

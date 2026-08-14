@@ -66,6 +66,10 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   for the same key.** The broad rule goes first, the specific one after.
 - **`cleanUrls` means the request path is `/`, never `/index.html`.** A header
   rule written for `/index.html` never matches.
+- **Never deploy a build made against the emulators.** Setting
+  `VITE_FIREBASE_EMULATORS=true` in `.env.local` bakes `127.0.0.1` into the
+  bundle; it works on the machine that built it and silently breaks sign-in for
+  everyone else. `pnpm deploy` now runs `pnpm check:bundle` first and refuses.
 - **The old headless Chrome clamps windows to 500px wide** and then crops the
   screenshot, which looks exactly like a layout bug. Use CDP
   `Emulation.setDeviceMetricsOverride` for real device widths.

@@ -22,12 +22,13 @@
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "claim": "node scripts/claim.mjs",
-    "deploy": "pnpm build && firebase deploy",
-    "deploy:hosting": "pnpm build && firebase deploy --only hosting",
+    "deploy": "pnpm build && pnpm check:bundle && firebase deploy",
+    "deploy:hosting": "pnpm build && pnpm check:bundle && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "test:rules": "node scripts/test-rules.mjs",
     "emulators": "firebase emulators:start --only auth,firestore",
-    "mcp:smoke": "node apps/mcp/smoke-test.mjs"
+    "mcp:smoke": "node apps/mcp/smoke-test.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",

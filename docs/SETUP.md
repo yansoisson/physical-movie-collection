@@ -115,6 +115,15 @@ pnpm deploy
 Your app is live at `https://<project-id>.web.app`. Add it to your phone's home
 screen and it behaves like an app.
 
+### A custom domain
+
+**Hosting → Add custom domain**, then follow the DNS records it gives you.
+
+Then — and this is the step that catches people — add the same domain under
+**Authentication → Settings → Authorized domains**. Firebase Hosting and
+Firebase Auth keep separate lists, and until the domain is on the second one,
+signing in from it fails with `auth/unauthorized-domain`.
+
 ## Managing access later
 
 ```bash

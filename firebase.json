@@ -16,35 +16,13 @@
     ],
     "headers": [
       {
-        "source": "/assets/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(woff2|woff|ttf)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "/index.html",
+        "comment": "Order matters: every matching rule is applied, and a later one overrides an earlier one for the same header. So the broad rule goes first and the specific asset rule below overrides its Cache-Control.",
+        "source": "**",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "**",
-        "headers": [
+          },
           {
             "key": "X-Content-Type-Options",
             "value": "nosniff"
@@ -56,6 +34,16 @@
           {
             "key": "X-Frame-Options",
             "value": "DENY"
+          }
+        ]
+      },
+      {
+        "comment": "Everything Vite fingerprints — scripts, styles and fonts — lands in /assets, so this one rule covers all of it. Non-fingerprinted files such as index.html and favicon.svg keep no-cache from above, which is why a deploy is visible immediately. Matching on the request path is why a rule for /index.html alone would not work: cleanUrls means the browser asks for / and /insights, never /index.html.",
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
           }
         ]
       }

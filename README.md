@@ -60,6 +60,18 @@ pnpm claim --list              # who currently has access
 pnpm claim --remove <user-id>  # revoke an account
 ```
 
+### If you forked this
+
+The committed `firestore.rules` carries the original owner's user ID. That
+grants nothing in your project: Firebase user IDs are scoped to one Firebase
+project, so an inherited id matches nobody in yours. Clear it anyway if you
+would rather start from an empty list:
+
+```bash
+pnpm claim --list
+pnpm claim --remove <the-inherited-id>
+```
+
 You can verify all of this yourself — see [Testing](#testing).
 
 ## Requirements
@@ -119,8 +131,16 @@ pnpm deploy:hosting   # just the app
 pnpm deploy:rules     # just the security rules
 ```
 
-Hosting serves `apps/web/dist` as a single-page app, with immutable caching on
-fingerprinted assets and no caching on `index.html`.
+Hosting serves `apps/web/dist` as a single-page app. Everything Vite
+fingerprints is cached for a year and immutable; the HTML is not cached at all,
+so a deploy is live the moment it finishes.
+
+### Custom domains
+
+After adding one under **Hosting → Add custom domain**, add it to
+**Authentication → Settings → Authorized domains** as well. Sign-in fails with
+`auth/unauthorized-domain` until you do — the hosting domain and the domain
+Google will accept a sign-in from are two separate lists.
 
 ## Commands
 

@@ -1,1 +1,197 @@
-# Physical Movie Collection
+# Physical Movies
+
+A self-hosted tracker for a physical Blu-ray and 4K UHD collection. It knows
+what is on your shelf, what is in each case, and every time you played it.
+
+Every copy is hosted by the person who owns the shelf: you run it on your own
+Firebase project, on the free plan, and nobody else can read your collection.
+
+- **Shelf, not library.** A movie can be owned more than once, and each case
+  records what is physically inside it: a 4K UHD disc, a Full HD Blu-ray, or a
+  combo pack with both.
+- **Watch log.** One tap records "watched, just now". Expand it to backdate,
+  rate out of five and leave a note.
+- **Statistics.** Watch time all-time and this year, plays per month, most
+  played, rating spread, genres, and how much of the shelf you have actually
+  got round to.
+- **Recommendations.** Discs you bought and never played, longest-unopened
+  first, then favourites you have not seen in a long time. Anything currently
+  lent out is left off the list, because you cannot watch it.
+- **Wishlist** for the discs you are still hunting, and **loan tracking** for
+  the ones at a friend's place.
+- **English and German**, following your system language and overridable.
+- **Light and dark**, following your system theme and overridable.
+- Built mobile-first — the phone layout is the one that got the attention.
+
+Movie data and artwork come from [TMDB](https://www.themoviedb.org). This
+product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## How access works
+
+This is the part worth reading before you deploy.
+
+Firebase Auth cannot be closed to new sign-ins without Cloud Functions, which
+need a billing account. So this app does not try to. Instead:
+
+1. **Anyone may sign in with Google.** Signing in on its own grants nothing.
+2. **Reading or writing anything requires being on an allowlist**, which lives
+   inside `firestore.rules` and is enforced by Firestore itself. An account
+   that is not on it sees a locked screen and no data — ever.
+3. **A fresh deployment has an empty allowlist**, so it is closed to everybody,
+   including you, from the first minute.
+4. **You claim it** by signing in, copying the user ID the locked screen shows
+   you, and running one command:
+
+   ```bash
+   pnpm claim <your-user-id>
+   ```
+
+   That writes the id into `firestore.rules` and deploys them. Reload, and you
+   are in. Everyone else stays locked out.
+
+The allowlist lives in the rules rather than in a document because a document
+can be read by the client and needs a lookup on every request, whereas a rule
+cannot be touched from a browser at all and costs nothing to evaluate. Changing
+who has access means editing rules and deploying, which needs CLI access to
+your Firebase project.
+
+```bash
+pnpm claim --list              # who currently has access
+pnpm claim --remove <user-id>  # revoke an account
+```
+
+You can verify all of this yourself — see [Testing](#testing).
+
+## Requirements
+
+| Tool           | Version | Notes                                        |
+| -------------- | ------- | -------------------------------------------- |
+| Node.js        | ≥ 22.12 | `.nvmrc` pins 22.17.0                        |
+| pnpm           | ≥ 10    | pinned via `packageManager`                  |
+| firebase-tools | ≥ 14    | `npm install -g firebase-tools`              |
+| Java           | ≥ 17    | only for the emulators and `pnpm test:rules` |
+
+A Firebase project on the **free Spark plan** is enough. There are no Cloud
+Functions, no billing account and no server to run.
+
+## Quick start
+
+```bash
+git clone <your-fork> physical-movies
+cd physical-movies
+pnpm install
+
+# Point this checkout at your own Firebase project
+firebase login
+firebase use --add
+
+# Fill in the config
+cp .env.example .env.local
+firebase apps:sdkconfig WEB      # copy the values across
+```
+
+Two things still need doing in the Firebase console, once:
+
+1. **Authentication → Sign-in method → Google → Enable.**
+2. **Firestore Database → Create database** (production mode; the rules in this
+   repo replace the default ones on your first deploy).
+
+Then:
+
+```bash
+pnpm deploy:rules   # lock the database down before anything else
+pnpm dev            # http://localhost:5173
+```
+
+Sign in, copy the user ID from the locked screen, and claim the instance:
+
+```bash
+pnpm claim <your-user-id>
+```
+
+Full walkthrough, including a TMDB key: **[docs/SETUP.md](docs/SETUP.md)**.
+
+## Deploying
+
+```bash
+pnpm deploy           # build, then push hosting + rules + indexes
+pnpm deploy:hosting   # just the app
+pnpm deploy:rules     # just the security rules
+```
+
+Hosting serves `apps/web/dist` as a single-page app, with immutable caching on
+fingerprinted assets and no caching on `index.html`.
+
+## Commands
+
+| Command           | What it does                             |
+| ----------------- | ---------------------------------------- |
+| `pnpm dev`        | Vite dev server                          |
+| `pnpm build`      | production build into `apps/web/dist`    |
+| `pnpm preview`    | serve the production build locally       |
+| `pnpm check`      | typecheck, lint and unit tests           |
+| `pnpm test`       | unit tests (core domain logic)           |
+| `pnpm test:rules` | security-rule tests against the emulator |
+| `pnpm emulators`  | Firebase Auth + Firestore emulators      |
+| `pnpm claim`      | manage the owner allowlist               |
+| `pnpm format`     | Prettier                                 |
+
+## Project layout
+
+A monorepo, so the domain logic is not welded to the web UI.
+
+```
+apps/
+  web/                 Vite + React + TypeScript app
+packages/
+  core/                framework-agnostic domain layer
+    types              movies, copies, watches, wishlist, loans
+    search             normalising search, filters, shelf-order sorting
+    stats              watch time, formats, per-month, ratings, genres
+    recommendations    what to play tonight
+    tmdb               TMDB client
+    i18n               English and German catalogues, formatters
+scripts/
+  claim.mjs            manage the owner allowlist
+  test-rules.mjs       exercise firestore.rules against the emulator
+docs/
+firestore.rules        access control, including the allowlist
+```
+
+`packages/core` is consumed straight from TypeScript source — there is no build
+step for it, and no `dist` to keep in sync.
+
+## Testing
+
+```bash
+pnpm test          # domain logic: stats, recommendations, search, import/export, i18n
+pnpm test:rules    # security rules, needs the emulator running
+```
+
+The rules tests mint tokens for different users and providers and check them
+against the real rules engine: that an unclaimed instance is closed to
+everybody, that a claimed one is closed to everybody but its owners, that a
+non-Google provider is refused, and that collections outside the schema stay
+shut. `firestore.rules` is restored afterwards.
+
+```bash
+pnpm emulators     # in one terminal
+pnpm test:rules    # in another
+```
+
+## Notes
+
+- **No analytics, no third-party scripts.** The app talks to Firebase and to
+  TMDB, and nothing else.
+- **Not an offline app.** Firestore caches your collection locally so a warm
+  start renders instantly, but there is no service worker, so the app itself
+  needs a connection to load. Adding one later is a small change.
+- **Your data is yours.** Settings → Export downloads every movie, copy, watch
+  and wishlist entry as one JSON file; import merges it back. Documents are
+  plain JSON with ISO dates, so an export is exactly what is stored.
+- **A future native app** is why the domain logic lives in `packages/core`
+  rather than in the React tree. Nothing else has been built for it yet.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

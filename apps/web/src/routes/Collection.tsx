@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DEFAULT_FILTER,
@@ -24,6 +24,7 @@ import { PosterGrid } from '../components/Poster';
 import { RecommendationCard } from '../components/Recommendation';
 import { Sheet } from '../components/Sheet';
 import { Button, Chip, EmptyState, IconButton, SearchInput, Segmented } from '../components/ui';
+import { readStoredFilter, writeStoredFilter } from '../lib/filterStorage';
 import { useFormatLabels } from '../lib/labels';
 import styles from './collection.module.css';
 
@@ -44,10 +45,16 @@ export function Collection() {
   const navigate = useNavigate();
   const formatLabels = useFormatLabels();
 
-  const [filter, setFilter] = useState<CollectionFilter>(DEFAULT_FILTER);
+  // Seeded from the tab's remembered filter so that opening a movie and coming
+  // back does not silently reset the sort and filters.
+  const [filter, setFilter] = useState<CollectionFilter>(readStoredFilter);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [surprise, setSurprise] = useState<ReturnType<typeof surpriseMe>>(null);
   const [surpriseOpen, setSurpriseOpen] = useState(false);
+
+  useEffect(() => {
+    writeStoredFilter(filter);
+  }, [filter]);
 
   const visible = useMemo(
     () => filterAndSortMovies(movies, filter, locale),

@@ -16,6 +16,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The collection's sort and filters reset whenever you opened a movie and came
+  back, because they lived in component state that unmounted with the screen.
+  They are now remembered for the browser tab.
 - The content column sat against the sidebar instead of centring, because the
   desktop rule overrode `margin: 0 auto`.
 - `index.html` was served with `max-age=3600`, so a deploy could take an hour

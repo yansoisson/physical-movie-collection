@@ -1,5 +1,5 @@
 import { movieHasFormat, isFullyLoanedOut, loanedCopies } from './formats';
-import type { DiscFormat, Movie } from './types';
+import { DISC_FORMATS, type DiscFormat, type Movie } from './types';
 import type { Locale } from './i18n/index';
 
 export type SortKey = 'title' | 'added' | 'year' | 'lastWatched' | 'watchCount' | 'runtime';
@@ -18,6 +18,18 @@ export interface CollectionFilter {
   sort: SortKey;
   direction: SortDirection;
 }
+
+export const SORT_KEYS: readonly SortKey[] = [
+  'title',
+  'added',
+  'year',
+  'lastWatched',
+  'watchCount',
+  'runtime',
+] as const;
+export const SORT_DIRECTIONS: readonly SortDirection[] = ['asc', 'desc'] as const;
+export const WATCH_STATES: readonly WatchState[] = ['all', 'watched', 'unwatched'] as const;
+export const LOAN_STATES: readonly LoanState[] = ['all', 'loaned', 'shelf'] as const;
 
 export const DEFAULT_FILTER: CollectionFilter = {
   query: '',
@@ -166,6 +178,45 @@ export function filterAndSortMovies(
   locale: Locale,
 ): Movie[] {
   return sortMovies(filterMovies(movies, filter), filter.sort, filter.direction, locale);
+}
+
+/**
+ * Rebuild a filter from something untrusted — a stored value from an older
+ * version of the app, or one that has been hand-edited.
+ *
+ * Every field falls back to its default independently, so one unrecognised
+ * value costs that field and not the whole filter.
+ */
+export function parseFilter(value: unknown): CollectionFilter {
+  if (typeof value !== 'object' || value === null) return DEFAULT_FILTER;
+  const raw = value as Record<string, unknown>;
+
+  const oneOf = <T extends string>(input: unknown, allowed: readonly T[], fallback: T): T =>
+    typeof input === 'string' && (allowed as readonly string[]).includes(input)
+      ? (input as T)
+      : fallback;
+
+  const formats = Array.isArray(raw.formats)
+    ? raw.formats.filter((entry): entry is DiscFormat =>
+        (DISC_FORMATS as readonly unknown[]).includes(entry),
+      )
+    : DEFAULT_FILTER.formats;
+
+  const genreIds = Array.isArray(raw.genreIds)
+    ? raw.genreIds.filter(
+        (entry): entry is number => typeof entry === 'number' && Number.isFinite(entry),
+      )
+    : DEFAULT_FILTER.genreIds;
+
+  return {
+    query: typeof raw.query === 'string' ? raw.query : DEFAULT_FILTER.query,
+    formats: [...new Set(formats)],
+    watchState: oneOf<WatchState>(raw.watchState, WATCH_STATES, DEFAULT_FILTER.watchState),
+    loanState: oneOf<LoanState>(raw.loanState, LOAN_STATES, DEFAULT_FILTER.loanState),
+    genreIds: [...new Set(genreIds)],
+    sort: oneOf<SortKey>(raw.sort, SORT_KEYS, DEFAULT_FILTER.sort),
+    direction: oneOf<SortDirection>(raw.direction, SORT_DIRECTIONS, DEFAULT_FILTER.direction),
+  };
 }
 
 /** How many filters are active, for the "Filters (3)" badge. */

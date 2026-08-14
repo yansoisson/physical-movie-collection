@@ -6,6 +6,7 @@ import {
   matchesQuery,
   normalize,
   sortMovies,
+  parseFilter,
   sortableTitle,
 } from './search';
 import { discCount, isFullyLoanedOut, movieHasFormat } from './formats';
@@ -144,5 +145,45 @@ describe('sortMovies', () => {
       'Zodiac',
       'Aliens',
     ]);
+  });
+});
+
+describe('parseFilter', () => {
+  it('round-trips a filter through JSON', () => {
+    const filter = {
+      ...DEFAULT_FILTER,
+      query: 'blade',
+      formats: ['4k' as const],
+      watchState: 'unwatched' as const,
+      sort: 'year' as const,
+      direction: 'desc' as const,
+      genreIds: [28, 878],
+    };
+    expect(parseFilter(JSON.parse(JSON.stringify(filter)))).toEqual(filter);
+  });
+
+  it('falls back to the default for anything unusable', () => {
+    expect(parseFilter(null)).toEqual(DEFAULT_FILTER);
+    expect(parseFilter('nonsense')).toEqual(DEFAULT_FILTER);
+    expect(parseFilter({})).toEqual(DEFAULT_FILTER);
+  });
+
+  it('drops only the field it cannot read', () => {
+    const parsed = parseFilter({
+      query: 'heat',
+      sort: 'no-such-sort',
+      direction: 'desc',
+      watchState: 'watched',
+    });
+    expect(parsed.sort).toBe(DEFAULT_FILTER.sort);
+    expect(parsed.query).toBe('heat');
+    expect(parsed.direction).toBe('desc');
+    expect(parsed.watchState).toBe('watched');
+  });
+
+  it('discards junk inside the array fields', () => {
+    const parsed = parseFilter({ formats: ['4k', 'betamax', 7], genreIds: [28, 'x', null, 28] });
+    expect(parsed.formats).toEqual(['4k']);
+    expect(parsed.genreIds).toEqual([28]);
   });
 });

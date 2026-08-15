@@ -201,11 +201,17 @@ describe('parseFilter', () => {
       query: 'blade',
       formats: ['4k' as const],
       watchState: 'unwatched' as const,
-      sort: 'year' as const,
+      sort: 'releaseDate' as const,
       direction: 'desc' as const,
       genreIds: [28, 878],
     };
     expect(parseFilter(JSON.parse(JSON.stringify(filter)))).toEqual(filter);
+  });
+
+  it('carries an old stored "year" sort over to the date sort', () => {
+    // The two used to be separate chips; a tab open across the change would
+    // otherwise silently fall back to sorting by title.
+    expect(parseFilter({ sort: 'year' }).sort).toBe('releaseDate');
   });
 
   it('falls back to the default for anything unusable', () => {

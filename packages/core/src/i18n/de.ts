@@ -98,7 +98,6 @@ export const de: Record<MessageKey, string> = {
 
   'sort.title': 'Titel',
   'sort.added': 'Zuletzt hinzugefügt',
-  'sort.year': 'Erscheinungsjahr',
   'sort.releaseDate': 'Erscheinungsdatum',
   'sort.lastWatched': 'Zuletzt gesehen',
   'sort.watchCount': 'Wie oft gesehen',
@@ -280,7 +279,6 @@ export const de: Record<MessageKey, string> = {
   'wishlist.noResults.body': 'Such nach etwas anderem oder setz die Filter zurück.',
   'wishlist.sort.title': 'Titel',
   'wishlist.sort.added': 'Zuletzt hinzugefügt',
-  'wishlist.sort.year': 'Erscheinungsjahr',
   'wishlist.sort.releaseDate': 'Erscheinungsdatum',
   'wishlist.sort.runtime': 'Laufzeit',
   'wishlist.deleteConfirm.title': '{title} entfernen?',

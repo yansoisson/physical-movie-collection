@@ -131,27 +131,33 @@ describe('filterWishlist', () => {
 });
 
 describe('sortWishlist', () => {
-  it('sinks unknown years to the bottom in both directions', () => {
+  const bySort = (items: WishlistItem[], direction: 'asc' | 'desc') =>
+    filterAndSortWishlist(
+      items,
+      { ...DEFAULT_WISHLIST_FILTER, sort: 'releaseDate', direction },
+      'en',
+    ).map((entry) => entry.title);
+
+  it('sinks unknown dates to the bottom in both directions', () => {
     const known = makeItem({ title: 'Known', year: 1999 });
     const unknown = makeItem({ title: 'Unknown', year: null });
     const later = makeItem({ title: 'Later', year: 2020 });
     const items = [unknown, later, known];
 
-    const asc = filterAndSortWishlist(
-      items,
-      { ...DEFAULT_WISHLIST_FILTER, sort: 'year', direction: 'asc' },
-      'en',
-    );
-    const desc = filterAndSortWishlist(
-      items,
-      { ...DEFAULT_WISHLIST_FILTER, sort: 'year', direction: 'desc' },
-      'en',
-    );
+    expect(bySort(items, 'asc').at(-1)).toBe('Unknown');
+    expect(bySort(items, 'desc').at(-1)).toBe('Unknown');
+    expect(bySort(items, 'asc')[0]).toBe('Known');
+    expect(bySort(items, 'desc')[0]).toBe('Later');
+  });
 
-    expect(asc.at(-1)?.title).toBe('Unknown');
-    expect(desc.at(-1)?.title).toBe('Unknown');
-    expect(asc[0]?.title).toBe('Known');
-    expect(desc[0]?.title).toBe('Later');
+  it('orders films released in the same year by their exact date', () => {
+    const spring = makeItem({ title: 'Spring', year: 2026, releaseDate: '2026-03-04' });
+    const autumn = makeItem({ title: 'Autumn', year: 2026, releaseDate: '2026-10-21' });
+    const yearOnly = makeItem({ title: 'Year only', year: 2026, releaseDate: null });
+
+    // A film with only a year leads the year it belongs to, rather than
+    // dropping out of the ordering.
+    expect(bySort([autumn, spring, yearOnly], 'asc')).toEqual(['Year only', 'Spring', 'Autumn']);
   });
 });
 
@@ -162,7 +168,7 @@ describe('parseWishlistFilter', () => {
       query: 'dune',
       formats: ['combo' as const],
       buyable: 'upcoming' as const,
-      sort: 'year' as const,
+      sort: 'releaseDate' as const,
       genreIds: [878],
     };
     expect(parseWishlistFilter(JSON.parse(JSON.stringify(filter)))).toEqual(filter);
@@ -174,6 +180,10 @@ describe('parseWishlistFilter', () => {
     expect(parsed.sort).toBe(DEFAULT_WISHLIST_FILTER.sort);
     expect(parsed.buyable).toBe('upcoming');
     expect(parsed.query).toBe('x');
+  });
+
+  it('carries an old stored "year" sort over to the date sort', () => {
+    expect(parseWishlistFilter({ sort: 'year' }).sort).toBe('releaseDate');
   });
 
   it('survives nonsense', () => {

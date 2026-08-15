@@ -18,9 +18,11 @@ import { MonthColumns, RankBars, ShelfStrip, type RankItem } from '../components
 import { PageHeader, Section } from '../components/Page';
 import { RecommendationCard } from '../components/Recommendation';
 import { Button, EmptyState } from '../components/ui';
+import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './insights.module.css';
 
 export function Insights() {
+  useScrollToTop();
   const { t, locale } = useI18n();
   const { movies, watches } = useCollection();
   const navigate = useNavigate();

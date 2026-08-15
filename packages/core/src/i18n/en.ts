@@ -101,7 +101,6 @@ export const en = {
 
   'sort.title': 'Title',
   'sort.added': 'Recently added',
-  'sort.year': 'Release year',
   'sort.releaseDate': 'Release date',
   'sort.lastWatched': 'Last played',
   'sort.watchCount': 'Times played',
@@ -283,7 +282,6 @@ export const en = {
   'wishlist.noResults.body': 'Try a different search, or clear the filters.',
   'wishlist.sort.title': 'Title',
   'wishlist.sort.added': 'Recently added',
-  'wishlist.sort.year': 'Release year',
   'wishlist.sort.releaseDate': 'Release date',
   'wishlist.sort.runtime': 'Runtime',
   'wishlist.deleteConfirm.title': 'Remove {title}?',

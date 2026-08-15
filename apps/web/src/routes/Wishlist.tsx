@@ -13,9 +13,11 @@ import {
   wishlistDisplayTitle,
   type BuyableState,
   type DiscFormat,
+  type MessageKey,
   type SortDirection,
   type WishlistFilter,
   type WishlistItem,
+  WISHLIST_SORT_KEYS,
   type WishlistSortKey,
 } from '@physical-movies/core';
 import { useCollection, useI18n, useToast } from '../app/context';
@@ -30,15 +32,13 @@ import { useFormatLabels } from '../lib/labels';
 import { useScrollRestoration } from '../lib/useScrollRestoration';
 import styles from './wishlist.module.css';
 
-const SORT_KEYS: WishlistSortKey[] = ['title', 'added', 'year', 'releaseDate', 'runtime'];
-
-const SORT_LABEL = {
+/** Keyed by WishlistSortKey, so a new sort cannot ship without a label. */
+const SORT_LABEL: Record<WishlistSortKey, MessageKey> = {
   title: 'wishlist.sort.title',
   added: 'wishlist.sort.added',
-  year: 'wishlist.sort.year',
   releaseDate: 'wishlist.sort.releaseDate',
   runtime: 'wishlist.sort.runtime',
-} as const;
+};
 
 export function Wishlist() {
   const { t, locale } = useI18n();
@@ -401,7 +401,7 @@ export function Wishlist() {
           <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('collection.sort')}</span>
           <div className={styles.sortRow}>
             <div className={styles.filterOptions}>
-              {SORT_KEYS.map((key) => (
+              {WISHLIST_SORT_KEYS.map((key) => (
                 <Chip key={key} selected={filter.sort === key} onClick={() => patch({ sort: key })}>
                   {t(SORT_LABEL[key])}
                 </Chip>

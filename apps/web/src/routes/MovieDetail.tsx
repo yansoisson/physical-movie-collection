@@ -22,9 +22,11 @@ import { Sheet } from '../components/Sheet';
 import { WatchSheet, type WatchDraft } from '../components/WatchSheet';
 import { Button, EmptyState, IconButton, StarsReadonly } from '../components/ui';
 import { useFormatLabels } from '../lib/labels';
+import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './movie.module.css';
 
 export function MovieDetail() {
+  useScrollToTop();
   const { movieId } = useParams();
   const navigate = useNavigate();
   const { t, locale } = useI18n();

@@ -19,15 +19,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   something you own. Removing asks first and moves the entry to a trash that
   keeps it for 30 days, with restore and delete-for-good. Two or three columns
   on a wide screen, since a wishlist outgrows a shelf.
-- **Exact release dates** from TMDB, and a sort to go with them. Existing
-  entries were backfilled.
-- Lists remember where you had scrolled to when you come back from a film.
+- **Exact release dates** from TMDB, and the release sort now uses them, so
+  films from the same year fall in the order they came out rather than
+  arbitrarily. It replaces the old sort by year, which was the same ordering
+  with less information; a film TMDB only gives a year for leads its year.
+  Existing entries were backfilled.
+- Lists remember where you had scrolled to when you come back from a film, and
+  a film, the Insights page and the rest open at the top rather than inheriting
+  the position you were at.
 
 ### Fixed
 
 - The format filters overlapped: "Full HD" returned combo packs too. The three
   are now exclusive — 4K means only 4K, Full HD means only Full HD, and
   4K + Full HD means both.
+- Coming back from a film still landed at the top of the shelf. The position
+  was saved as the screen came down, by which point the browser had already
+  clamped the scroll to the shorter page underneath — so every tap on a poster
+  wrote away the position it was meant to keep.
 - Tapping a text field on iOS zoomed the page in and left it scrolling
   sideways, because the fields were 15px and Safari force-zooms anything under
   16px.

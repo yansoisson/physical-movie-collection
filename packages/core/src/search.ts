@@ -2,14 +2,7 @@ import { formatBucket, isFullyLoanedOut, loanedCopies } from './formats';
 import { DISC_FORMATS, type DiscFormat, type Movie } from './types';
 import type { Locale } from './i18n/index';
 
-export type SortKey =
-  | 'title'
-  | 'added'
-  | 'year'
-  | 'releaseDate'
-  | 'lastWatched'
-  | 'watchCount'
-  | 'runtime';
+export type SortKey = 'title' | 'added' | 'releaseDate' | 'lastWatched' | 'watchCount' | 'runtime';
 export type SortDirection = 'asc' | 'desc';
 export type WatchState = 'all' | 'watched' | 'unwatched';
 export type LoanState = 'all' | 'loaned' | 'shelf';
@@ -29,7 +22,6 @@ export interface CollectionFilter {
 export const SORT_KEYS: readonly SortKey[] = [
   'title',
   'added',
-  'year',
   'releaseDate',
   'lastWatched',
   'watchCount',
@@ -155,12 +147,6 @@ export function sortMovies(
       case 'added':
         result = a.addedAt.localeCompare(b.addedAt);
         break;
-      case 'year': {
-        const nulls = byNullableNumber(a.year, b.year);
-        if (nulls !== null) return nulls;
-        result = (a.year ?? 0) - (b.year ?? 0);
-        break;
-      }
       case 'releaseDate': {
         // Fall back to the year so a film with only a year still sorts
         // sensibly among films that have a full date.
@@ -236,7 +222,12 @@ export function parseFilter(value: unknown): CollectionFilter {
     watchState: oneOf<WatchState>(raw.watchState, WATCH_STATES, DEFAULT_FILTER.watchState),
     loanState: oneOf<LoanState>(raw.loanState, LOAN_STATES, DEFAULT_FILTER.loanState),
     genreIds: [...new Set(genreIds)],
-    sort: oneOf<SortKey>(raw.sort, SORT_KEYS, DEFAULT_FILTER.sort),
+    // 'year' was the old name for this, and may still be sitting in a tab's
+    // session storage.
+    sort:
+      raw.sort === 'year'
+        ? 'releaseDate'
+        : oneOf<SortKey>(raw.sort, SORT_KEYS, DEFAULT_FILTER.sort),
     direction: oneOf<SortDirection>(raw.direction, SORT_DIRECTIONS, DEFAULT_FILTER.direction),
   };
 }

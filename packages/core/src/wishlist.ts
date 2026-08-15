@@ -50,7 +50,7 @@ export function expiredFromTrash(items: WishlistItem[], now: Date = new Date()):
 // --- Filtering ---------------------------------------------------------------
 
 /** Only the sorts that mean something for a list of things you do not own. */
-export type WishlistSortKey = 'title' | 'added' | 'year' | 'releaseDate' | 'runtime';
+export type WishlistSortKey = 'title' | 'added' | 'releaseDate' | 'runtime';
 export type BuyableState = 'all' | 'buyable' | 'upcoming';
 
 export interface WishlistFilter {
@@ -66,7 +66,6 @@ export interface WishlistFilter {
 export const WISHLIST_SORT_KEYS: readonly WishlistSortKey[] = [
   'title',
   'added',
-  'year',
   'releaseDate',
   'runtime',
 ] as const;
@@ -140,10 +139,9 @@ export function sortWishlist(
         else result = left.localeCompare(right);
         break;
       }
-      case 'year':
       case 'runtime': {
-        const left = sort === 'year' ? a.year : a.runtime;
-        const right = sort === 'year' ? b.year : b.runtime;
+        const left = a.runtime;
+        const right = b.runtime;
         // Unknowns sink to the bottom whichever way the sort runs.
         if (left === null && right === null) result = 0;
         else if (left === null) return 1;
@@ -200,7 +198,12 @@ export function parseWishlistFilter(value: unknown): WishlistFilter {
     formats: [...new Set(formats)],
     genreIds: [...new Set(genreIds)],
     buyable: oneOf<BuyableState>(raw.buyable, BUYABLE_STATES, DEFAULT_WISHLIST_FILTER.buyable),
-    sort: oneOf<WishlistSortKey>(raw.sort, WISHLIST_SORT_KEYS, DEFAULT_WISHLIST_FILTER.sort),
+    // 'year' was the old name for this, and may still be sitting in a tab's
+    // session storage.
+    sort:
+      raw.sort === 'year'
+        ? 'releaseDate'
+        : oneOf<WishlistSortKey>(raw.sort, WISHLIST_SORT_KEYS, DEFAULT_WISHLIST_FILTER.sort),
     direction: oneOf<'asc' | 'desc'>(
       raw.direction,
       ['asc', 'desc'] as const,

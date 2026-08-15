@@ -18,9 +18,11 @@ import { Icon } from '../components/Icon';
 import { PageHeader, Section } from '../components/Page';
 import { Button, Segmented } from '../components/ui';
 import { downloadText } from '../lib/download';
+import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './settings.module.css';
 
 export function Settings() {
+  useScrollToTop();
   const { t, locale, preference: languagePreference, setPreference: setLanguage } = useI18n();
   const { preference: themePreference, setPreference: setTheme } = useTheme();
   const { user, signOut } = useAuth();

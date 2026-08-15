@@ -15,9 +15,11 @@ import { PageHeader } from '../components/Page';
 import { Sheet } from '../components/Sheet';
 import { Button, Field, SearchInput, TextInput } from '../components/ui';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
+import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './add.module.css';
 
 export function AddMovie() {
+  useScrollToTop();
   const { t, locale } = useI18n();
   const tmdb = useTmdb();
   const toast = useToast();

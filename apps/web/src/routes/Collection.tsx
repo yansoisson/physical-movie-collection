@@ -4,6 +4,7 @@ import {
   DEFAULT_FILTER,
   DISC_FORMATS,
   GENRES,
+  SORT_KEYS,
   activeFilterCount,
   discCount,
   filterAndSortMovies,
@@ -15,6 +16,7 @@ import {
   type DiscFormat,
   type LoanState,
   type SortDirection,
+  type MessageKey,
   type SortKey,
   type WatchState,
 } from '@physical-movies/core';
@@ -29,17 +31,19 @@ import { useFormatLabels } from '../lib/labels';
 import { useScrollRestoration } from '../lib/useScrollRestoration';
 import styles from './collection.module.css';
 
-const SORT_KEYS: SortKey[] = ['title', 'added', 'year', 'lastWatched', 'watchCount', 'runtime'];
-
-const SORT_LABEL = {
+/**
+ * Keyed by SortKey, so adding a sort to the core list fails the build here
+ * until it has a label — a local copy of the key list silently dropped
+ * "release date" off the sheet once already.
+ */
+const SORT_LABEL: Record<SortKey, MessageKey> = {
   title: 'sort.title',
   added: 'sort.added',
-  year: 'sort.year',
   releaseDate: 'sort.releaseDate',
   lastWatched: 'sort.lastWatched',
   watchCount: 'sort.watchCount',
   runtime: 'sort.runtime',
-} as const;
+};
 
 export function Collection() {
   const { t, locale } = useI18n();

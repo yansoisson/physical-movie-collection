@@ -39,6 +39,10 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   a poster tile, the same idea at collection scale on the Insights shelf strip.
 - **Type:** Barlow Condensed for titles and labels (spine type is condensed),
   Archivo for everything else.
+- **"Cinema film" means a TMDB release type of 2 or 3** (theatrical, limited
+  or wide). Type 4 alone is a streaming exclusive and type 6 is TV. The Add
+  screen's suggestions filter on this, which costs one `/movie/{id}/release_dates`
+  request per candidate — there is no field on the trending response for it.
 - **Dates are ISO strings**, never Firestore Timestamps — an export is exactly
   what is stored.
 - **A watch stores a runtime snapshot** so a later TMDB correction cannot

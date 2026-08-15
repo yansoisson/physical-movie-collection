@@ -144,3 +144,23 @@
 .manualLink {
   margin-top: var(--s6);
 }
+
+/* --- Suggestions ----------------------------------------------------------
+ * Shown when nothing has been typed, so the screen opens with something to
+ * look at rather than an empty search box.
+ */
+
+.trending {
+  display: grid;
+  gap: var(--s2);
+}
+
+.trendingTitle {
+  /* The eyebrow sits tight above its explanation, then the list. */
+  margin-bottom: calc(var(--s1) * -1);
+  color: var(--ink-muted);
+}
+
+.trending .results {
+  margin-top: var(--s3);
+}

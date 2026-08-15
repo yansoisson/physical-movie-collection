@@ -54,6 +54,41 @@ export interface TmdbMovieDetails {
   directors: string[];
 }
 
+/**
+ * TMDB release types. A film carries one entry per country per kind of
+ * release, and the kind is what separates a cinema film from a streaming one:
+ * something made for Netflix has a digital release and nothing else.
+ *
+ * 1 premiere · 2 theatrical (limited) · 3 theatrical · 4 digital · 5 physical
+ * · 6 TV
+ */
+export const THEATRICAL_RELEASE_TYPES = [2, 3] as const;
+
+export interface TmdbReleaseDates {
+  results?: Array<{
+    iso_3166_1?: string;
+    release_dates?: Array<{ type?: number }>;
+  }>;
+}
+
+/**
+ * Did this actually play in a cinema, anywhere?
+ *
+ * A limited run counts — that is how most arthouse films are released, and
+ * they get discs like anything else. What this rejects is the film that only
+ * ever appeared on a streaming service, which is also the film you will never
+ * find on a shelf.
+ */
+export function hasTheatricalRelease(payload: TmdbReleaseDates): boolean {
+  return (payload.results ?? []).some((country) =>
+    (country.release_dates ?? []).some(
+      (entry) =>
+        typeof entry.type === 'number' &&
+        (THEATRICAL_RELEASE_TYPES as readonly number[]).includes(entry.type),
+    ),
+  );
+}
+
 export class TmdbError extends Error {
   readonly status: number | undefined;
 
@@ -106,6 +141,20 @@ function blankToNull(value: string | undefined | null): string | null {
   return trimmed ? trimmed : null;
 }
 
+type RawResult = NonNullable<RawSearchResponse['results']>[number];
+
+function toSearchResult(result: RawResult): TmdbSearchResult {
+  return {
+    tmdbId: result.id,
+    title: blankToNull(result.title) ?? blankToNull(result.original_title) ?? 'Untitled',
+    originalTitle: blankToNull(result.original_title),
+    year: yearOf(result.release_date),
+    releaseDate: releaseDateOf(result.release_date),
+    posterPath: result.poster_path ?? null,
+    overview: blankToNull(result.overview),
+  };
+}
+
 export interface TmdbClientOptions {
   /** The v4 "API Read Access Token". Empty disables the client. */
   readToken: string;
@@ -125,6 +174,13 @@ export interface TmdbClient {
     options?: RequestOptions & { locale?: Locale },
   ): Promise<TmdbSearchResult[]>;
   getMovie(tmdbId: number, options?: RequestOptions): Promise<TmdbMovieDetails>;
+  /**
+   * This week's trending films, minus anything that never reached a cinema.
+   * Series cannot appear: the endpoint is the film one.
+   */
+  trendingCinemaMovies(
+    options?: RequestOptions & { locale?: Locale; limit?: number },
+  ): Promise<TmdbSearchResult[]>;
 }
 
 export function createTmdbClient(options: TmdbClientOptions): TmdbClient {
@@ -180,15 +236,44 @@ export function createTmdbClient(options: TmdbClientOptions): TmdbClient {
         requestOptions.signal,
       );
 
-      return (data.results ?? []).map((result) => ({
-        tmdbId: result.id,
-        title: blankToNull(result.title) ?? blankToNull(result.original_title) ?? 'Untitled',
-        originalTitle: blankToNull(result.original_title),
-        year: yearOf(result.release_date),
-        releaseDate: releaseDateOf(result.release_date),
-        posterPath: result.poster_path ?? null,
-        overview: blankToNull(result.overview),
-      }));
+      return (data.results ?? []).map(toSearchResult);
+    },
+
+    async trendingCinemaMovies(requestOptions = {}) {
+      const limit = requestOptions.limit ?? 12;
+
+      // The film endpoint, not `/trending/all` — that is where series would
+      // come from, and there is no point offering one for a disc shelf.
+      const data = await request<RawSearchResponse>(
+        '/trending/movie/week',
+        { language: TMDB_LANGUAGE[requestOptions.locale ?? 'en'] },
+        requestOptions.signal,
+      );
+
+      const candidates = (data.results ?? []).map(toSearchResult);
+
+      // Whether something played in a cinema is only in the release-dates
+      // record, which is a request per film. They go out together, and a film
+      // whose record cannot be read is left out rather than guessed at: this
+      // is a list of suggestions, so a missing one costs nothing and a wrong
+      // one is noise.
+      const verdicts = await Promise.all(
+        candidates.map(async (candidate) => {
+          try {
+            const releases = await request<TmdbReleaseDates>(
+              `/movie/${candidate.tmdbId}/release_dates`,
+              {},
+              requestOptions.signal,
+            );
+            return hasTheatricalRelease(releases);
+          } catch (cause) {
+            if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+            return false;
+          }
+        }),
+      );
+
+      return candidates.filter((_, index) => verdicts[index]).slice(0, limit);
     },
 
     async getMovie(tmdbId, requestOptions = {}) {

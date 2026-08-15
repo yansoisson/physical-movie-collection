@@ -13,6 +13,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   land in the collection. Looks each line up on TMDB, adds a copy to a film
   already owned rather than a duplicate entry, skips a receipt line it has
   imported before, and supports `dryRun`.
+- **Suggestions on the Add screen.** With nothing typed it now shows what is
+  trending on TMDB this week, so the screen opens with something to look at
+  rather than an empty search box. Series cannot appear, and anything that
+  never played in a cinema is left out — a film that only ever went to a
+  streaming service is one you will never find on a shelf. Films already on the
+  shelf or already on the wishlist are left out too.
 - **Wishlist rework.** Entries can be tagged as out now or not out yet, and
   filtered on it. The full filter set from the collection — search, format,
   genre, sort and direction — minus the ones that only mean something for

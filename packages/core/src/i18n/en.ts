@@ -189,6 +189,12 @@ export const en = {
   'add.searchHint': 'Results come from TMDB.',
   'add.searching': 'Searching…',
   'add.noResults': 'No results on TMDB.',
+  'add.trending.title': 'Trending this week',
+  'add.trending.hint':
+    'Films that played in cinemas. Series and streaming-only releases are left out.',
+  'add.trending.loading': 'Looking up what is trending…',
+  'add.trending.failed': 'Could not load what is trending.',
+  'add.trending.empty': 'Nothing trending has had a cinema release this week.',
   'add.manual': 'Add by hand instead',
   'add.manualTitle': 'Add by hand',
   'add.field.title': 'Title',

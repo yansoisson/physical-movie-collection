@@ -186,6 +186,12 @@ export const de: Record<MessageKey, string> = {
   'add.searchHint': 'Die Ergebnisse kommen von TMDB.',
   'add.searching': 'Wird gesucht…',
   'add.noResults': 'Keine Treffer bei TMDB.',
+  'add.trending.title': 'Diese Woche angesagt',
+  'add.trending.hint':
+    'Filme, die im Kino liefen. Serien und reine Streaming-Veröffentlichungen bleiben außen vor.',
+  'add.trending.loading': 'Angesagte Filme werden geladen…',
+  'add.trending.failed': 'Angesagte Filme konnten nicht geladen werden.',
+  'add.trending.empty': 'Diese Woche ist nichts Angesagtes im Kino gelaufen.',
   'add.manual': 'Stattdessen von Hand eintragen',
   'add.manualTitle': 'Von Hand eintragen',
   'add.field.title': 'Titel',

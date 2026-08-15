@@ -18,6 +18,50 @@ import { useDebouncedValue } from '../lib/useDebouncedValue';
 import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './add.module.css';
 
+/**
+ * Kept outside the component so it survives leaving this screen and coming
+ * back, which is the common case: open Add, look, go away, open it again.
+ */
+const trendingCache = new Map<string, TmdbSearchResult[]>();
+
+/**
+ * How many suggestions to show, and how deep into the trending list to look
+ * for them. The gap is the slack for dropping what is already on the shelf.
+ */
+const SUGGESTION_COUNT = 12;
+const TRENDING_DEPTH = 20;
+
+/** One row of the two lists on this screen: search results and suggestions. */
+function ResultRow({
+  result,
+  owned,
+  onSelect,
+}: {
+  result: TmdbSearchResult;
+  owned: boolean;
+  onSelect(): void;
+}) {
+  const { t } = useI18n();
+  const poster = posterUrl(result.posterPath, 'w154');
+
+  return (
+    <button type="button" className={styles.result} onClick={onSelect}>
+      <span className={styles.resultPoster}>
+        {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+      </span>
+      <span className={styles.resultText}>
+        <span className={styles.resultTitle}>{result.title}</span>
+        <span className={styles.resultMeta}>{result.year ?? '—'}</span>
+      </span>
+      {owned ? (
+        <span className={styles.owned}>{t('add.alreadyOwned')}</span>
+      ) : (
+        <Icon name="chevronRight" size={16} className={styles.chevron} />
+      )}
+    </button>
+  );
+}
+
 export function AddMovie() {
   useScrollToTop();
   const { t, locale } = useI18n();
@@ -42,6 +86,13 @@ export function AddMovie() {
     error: string | null;
   }>({ for: '', results: [], error: null });
 
+  /** Same shape, tagged with the language it was fetched for. */
+  const [trending, setTrending] = useState<{
+    for: string;
+    items: TmdbSearchResult[];
+    error: string | null;
+  }>({ for: '', items: [], error: null });
+
   const debouncedQuery = useDebouncedValue(query);
   const trimmedQuery = debouncedQuery.trim();
   const searchKey = `${locale}:${trimmedQuery}`;
@@ -58,6 +109,41 @@ export function AddMovie() {
     }
     return map;
   }, [collection.movies]);
+
+  /**
+   * Trending is a weekly list and costs a request per film to filter, so it is
+   * fetched once per language and kept for the tab rather than on every visit
+   * to this screen.
+   */
+  const cachedTrending = trendingCache.get(locale);
+  const trendingSettled = trending.for === locale;
+  const trendingItems = useMemo(
+    () => (trendingSettled ? trending.items : (cachedTrending ?? [])),
+    [trendingSettled, trending.items, cachedTrending],
+  );
+  const trendingError = trendingSettled ? trending.error : null;
+  const trendingLoading =
+    tmdb.enabled && !manual && !trendingSettled && cachedTrending === undefined;
+
+  useEffect(() => {
+    if (!tmdb.enabled || manual) return;
+    if (trending.for === locale || trendingCache.has(locale)) return;
+
+    const controller = new AbortController();
+
+    tmdb
+      .trendingCinemaMovies({ locale, signal: controller.signal, limit: TRENDING_DEPTH })
+      .then((found) => {
+        trendingCache.set(locale, found);
+        setTrending({ for: locale, items: found, error: null });
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        setTrending({ for: locale, items: [], error: t('add.trending.failed') });
+      });
+
+    return () => controller.abort();
+  }, [tmdb, locale, manual, trending.for, t]);
 
   useEffect(() => {
     if (!tmdb.enabled || !trimmedQuery) return;
@@ -80,6 +166,19 @@ export function AddMovie() {
     setConfirmOpen(true);
   };
 
+  // Suggestions are worth making only for something not already owned or
+  // already wanted — the point is to find something new.
+  const suggestions = useMemo(() => {
+    const wanted = new Set(
+      collection.wishlist
+        .map((item) => item.tmdbId)
+        .filter((tmdbId): tmdbId is number => tmdbId !== null),
+    );
+    return trendingItems
+      .filter((item) => !ownedByTmdbId.has(item.tmdbId) && !wanted.has(item.tmdbId))
+      .slice(0, SUGGESTION_COUNT);
+  }, [trendingItems, ownedByTmdbId, collection.wishlist]);
+
   return (
     <div className={styles.page}>
       <PageHeader title={t('add.title')} />
@@ -101,36 +200,46 @@ export function AddMovie() {
 
           {results.length > 0 && (
             <div className={styles.results}>
-              {results.map((result) => {
-                const owned = ownedByTmdbId.get(result.tmdbId);
-                const poster = posterUrl(result.posterPath, 'w154');
-                return (
-                  <button
-                    key={result.tmdbId}
-                    type="button"
-                    className={styles.result}
-                    onClick={() => openConfirm(result)}
-                  >
-                    <span className={styles.resultPoster}>
-                      {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
-                    </span>
-                    <span className={styles.resultText}>
-                      <span className={styles.resultTitle}>{result.title}</span>
-                      <span className={styles.resultMeta}>{result.year ?? '—'}</span>
-                    </span>
-                    {owned ? (
-                      <span className={styles.owned}>{t('add.alreadyOwned')}</span>
-                    ) : (
-                      <Icon name="chevronRight" size={16} className={styles.chevron} />
-                    )}
-                  </button>
-                );
-              })}
+              {results.map((result) => (
+                <ResultRow
+                  key={result.tmdbId}
+                  result={result}
+                  owned={ownedByTmdbId.has(result.tmdbId)}
+                  onSelect={() => openConfirm(result)}
+                />
+              ))}
             </div>
           )}
 
           {settled && trimmedQuery !== '' && results.length === 0 && !searchError && (
             <p className={styles.notice}>{t('add.noResults')}</p>
+          )}
+
+          {/* With nothing typed, the screen would otherwise be an empty box. */}
+          {trimmedQuery === '' && (
+            <section className={styles.trending}>
+              <h2 className={`eyebrow ${styles.trendingTitle}`}>{t('add.trending.title')}</h2>
+              <p className={styles.hint}>{t('add.trending.hint')}</p>
+
+              {trendingLoading && <p className={styles.notice}>{t('add.trending.loading')}</p>}
+              {trendingError && <p className={styles.notice}>{trendingError}</p>}
+              {!trendingLoading && !trendingError && suggestions.length === 0 && (
+                <p className={styles.notice}>{t('add.trending.empty')}</p>
+              )}
+
+              {suggestions.length > 0 && (
+                <div className={styles.results}>
+                  {suggestions.map((result) => (
+                    <ResultRow
+                      key={result.tmdbId}
+                      result={result}
+                      owned={false}
+                      onSelect={() => openConfirm(result)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           <div className={styles.manualLink}>

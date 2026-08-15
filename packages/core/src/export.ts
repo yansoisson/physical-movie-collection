@@ -136,6 +136,7 @@ function parseMovie(raw: unknown, now: string): Movie | null {
     titleDe: str(raw.titleDe),
     originalTitle: str(raw.originalTitle),
     year: num(raw.year),
+    releaseDate: str(raw.releaseDate),
     runtime: num(raw.runtime),
     posterPath: str(raw.posterPath),
     backdropPath: str(raw.backdropPath),
@@ -185,12 +186,19 @@ function parseWishlistItem(raw: unknown, now: string): WishlistItem | null {
     title,
     titleDe: str(raw.titleDe),
     year: num(raw.year),
+    releaseDate: str(raw.releaseDate),
     posterPath: str(raw.posterPath),
     runtime: num(raw.runtime),
     desiredFormat:
       desired && (DISC_FORMATS as readonly string[]).includes(desired)
         ? (desired as DiscFormat)
         : null,
+    genreIds: Array.isArray(raw.genreIds)
+      ? raw.genreIds.map(num).filter((value): value is number => value !== null)
+      : [],
+    // Older exports predate the flag; those entries were all buyable.
+    buyable: typeof raw.buyable === 'boolean' ? raw.buyable : true,
+    deletedAt: str(raw.deletedAt),
     note: str(raw.note),
     addedAt: isoDate(raw.addedAt, now),
   };

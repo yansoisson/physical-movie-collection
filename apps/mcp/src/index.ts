@@ -281,6 +281,7 @@ server.registerTool(
         titleDe: details?.titleDe ?? null,
         originalTitle: details?.originalTitle ?? null,
         year,
+        releaseDate: details?.releaseDate ?? null,
         runtime: details?.runtime ?? item.runtime ?? null,
         posterPath: details?.posterPath ?? null,
         backdropPath: details?.backdropPath ?? null,
@@ -325,6 +326,10 @@ server.registerTool(
             title: z.string().optional(),
             year: z.number().int().optional(),
             desiredFormat: FORMAT.optional(),
+            buyable: z
+              .boolean()
+              .optional()
+              .describe('False for a film still in cinemas or not released yet. Defaults to true.'),
             note: z.string().optional(),
           }),
         )
@@ -356,9 +361,12 @@ server.registerTool(
         title,
         titleDe: details?.titleDe ?? null,
         year: details?.year ?? item.year ?? null,
+        releaseDate: details?.releaseDate ?? null,
         posterPath: details?.posterPath ?? null,
         runtime: details?.runtime ?? null,
         desiredFormat: item.desiredFormat ?? null,
+        genreIds: details?.genreIds ?? [],
+        buyable: item.buyable ?? true,
         note: item.note ?? null,
       });
 

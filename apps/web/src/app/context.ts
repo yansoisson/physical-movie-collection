@@ -104,6 +104,7 @@ export interface NewMovieInput {
   titleDe?: string | null;
   originalTitle?: string | null;
   year: number | null;
+  releaseDate?: string | null;
   runtime: number | null;
   posterPath?: string | null;
   backdropPath?: string | null;
@@ -120,6 +121,17 @@ export interface WatchInput {
   note?: string | null;
 }
 
+/**
+ * What a caller must supply to put something on the wishlist. The trash and
+ * buyable bookkeeping have sensible defaults, so only the film itself is
+ * required.
+ */
+export type NewWishlistInput = Omit<
+  WishlistItem,
+  'id' | 'addedAt' | 'genreIds' | 'buyable' | 'deletedAt'
+> &
+  Partial<Pick<WishlistItem, 'genreIds' | 'buyable'>>;
+
 export interface ImportSummary {
   movies: number;
   watches: number;
@@ -130,7 +142,10 @@ export interface CollectionContextValue {
   status: CollectionStatus;
   movies: Movie[];
   watches: Watch[];
+  /** Live entries only — anything in the trash is kept out of here. */
   wishlist: WishlistItem[];
+  /** Deleted entries still inside their retention window. */
+  wishlistTrash: WishlistItem[];
   /** Indexed for detail lookups. */
   movieById: Map<string, Movie>;
   watchesByMovie: Map<string, Watch[]>;
@@ -144,8 +159,12 @@ export interface CollectionContextValue {
   updateWatch(watch: Watch, patch: Partial<Watch>): Promise<void>;
   deleteWatch(watch: Watch): Promise<void>;
 
-  addWishlistItem(item: Omit<WishlistItem, 'id' | 'addedAt'>): Promise<void>;
+  addWishlistItem(item: NewWishlistInput): Promise<void>;
   updateWishlistItem(id: string, patch: Partial<WishlistItem>): Promise<void>;
+  /** Soft delete: the entry moves to the trash. */
+  trashWishlistItem(id: string): Promise<void>;
+  restoreWishlistItem(id: string): Promise<void>;
+  /** Irreversible. Only offered from the trash. */
   deleteWishlistItem(id: string): Promise<void>;
   moveWishlistItemToCollection(item: WishlistItem, format: DiscFormat): Promise<string>;
 

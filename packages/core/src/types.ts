@@ -50,6 +50,8 @@ export interface Movie {
   titleDe?: string | null;
   originalTitle?: string | null;
   year: number | null;
+  /** Exact release date from TMDB, `yyyy-mm-dd`. Null when unknown. */
+  releaseDate: string | null;
   /** Minutes. Drives every watch-time statistic. */
   runtime: number | null;
   /** TMDB poster path, e.g. `/wZv2Xj.jpg`. Not a full URL. */
@@ -92,9 +94,23 @@ export interface WishlistItem {
   titleDe?: string | null;
   year: number | null;
   posterPath: string | null;
+  releaseDate?: string | null;
   runtime: number | null;
   /** Which edition you're holding out for. */
   desiredFormat?: DiscFormat | null;
+  /** TMDB genre ids, so the wishlist filters the same way the shelf does. */
+  genreIds: number[];
+  /**
+   * Whether you could actually buy it today. False for a film still in
+   * cinemas, or not released at all — the list is worth keeping either way,
+   * but only one half of it is worth acting on.
+   */
+  buyable: boolean;
+  /**
+   * Set when the entry is in the trash. It stays readable for
+   * TRASH_RETENTION_DAYS so a mis-tap can be undone, then it is purged.
+   */
+  deletedAt?: string | null;
   note?: string | null;
   addedAt: string;
 }

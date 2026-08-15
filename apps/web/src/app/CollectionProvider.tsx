@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { collection, onSnapshot, type FirestoreError } from 'firebase/firestore';
-import type { Movie, ParsedImport, Watch, WishlistItem } from '@physical-movies/core';
+import {
+  expiredFromTrash,
+  isInTrash,
+  normalizeWishlistItem,
+  type Movie,
+  type ParsedImport,
+  type Watch,
+  type WishlistItem,
+} from '@physical-movies/core';
 import { CollectionContext, type CollectionStatus } from './context';
 import { COLLECTIONS, getDb } from '../firebase';
 import * as repository from '../data/repository';
@@ -60,6 +68,27 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  /**
+   * The wishlist arrives with entries written by older versions of the app, so
+   * it is normalised once here and every screen downstream can assume the
+   * fields exist.
+   */
+  const wishlist = useMemo(() => {
+    const all = data.wishlist.map(normalizeWishlistItem);
+    return {
+      live: all.filter((item) => !isInTrash(item)),
+      trash: all.filter(isInTrash),
+      expired: expiredFromTrash(all).map((item) => item.id),
+    };
+  }, [data.wishlist]);
+
+  // No server to run a scheduled job on, so the purge rides along with a load.
+  const expiredKey = wishlist.expired.join(',');
+  useEffect(() => {
+    if (!expiredKey) return;
+    void repository.purgeExpiredWishlistItems(expiredKey.split(','));
+  }, [expiredKey]);
+
   const indexes = useMemo(() => {
     const movieById = new Map(data.movies.map((movie) => [movie.id, movie]));
     const watchesByMovie = new Map<string, Watch[]>();
@@ -80,7 +109,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       status,
       movies: data.movies,
       watches: data.watches,
-      wishlist: data.wishlist,
+      wishlist: wishlist.live,
+      wishlistTrash: wishlist.trash,
       movieById: indexes.movieById,
       watchesByMovie: indexes.watchesByMovie,
 
@@ -97,13 +127,15 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
 
       addWishlistItem: repository.addWishlistItem,
       updateWishlistItem: repository.updateWishlistItem,
+      trashWishlistItem: repository.trashWishlistItem,
+      restoreWishlistItem: repository.restoreWishlistItem,
       deleteWishlistItem: repository.deleteWishlistItem,
       moveWishlistItemToCollection: repository.moveWishlistItemToCollection,
 
       importCollection: (parsed: ParsedImport) =>
         repository.importCollection(parsed, new Set(data.movies.map((movie) => movie.id))),
     }),
-    [status, data.movies, data.watches, data.wishlist, indexes],
+    [status, data.movies, data.watches, wishlist, indexes],
   );
 
   return <CollectionContext value={value}>{children}</CollectionContext>;

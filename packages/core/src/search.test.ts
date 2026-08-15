@@ -9,8 +9,9 @@ import {
   parseFilter,
   sortableTitle,
 } from './search';
-import { discCount, isFullyLoanedOut, movieHasFormat } from './formats';
+import { bestFormat, discCount, formatBucket, isFullyLoanedOut, movieHasFormat } from './formats';
 import { makeCopy, makeMovie } from './test-fixtures';
+import type { DiscFormat } from './types';
 
 describe('normalize', () => {
   it('folds diacritics and the sharp s', () => {
@@ -72,6 +73,29 @@ describe('format helpers', () => {
     expect(discCount(hd)).toBe(1);
   });
 
+  it('buckets a movie by what is owned overall', () => {
+    const only4k = makeMovie({ copies: [makeCopy({ format: '4k' })] });
+    const onlyHd = makeMovie({ copies: [makeCopy({ format: 'hd' })] });
+    const comboCase = makeMovie({ copies: [makeCopy({ format: 'combo' })] });
+    const separate = makeMovie({
+      copies: [makeCopy({ format: '4k' }), makeCopy({ format: 'hd' })],
+    });
+    const nothing = makeMovie({ copies: [] });
+
+    expect(formatBucket(only4k)).toBe('4k');
+    expect(formatBucket(onlyHd)).toBe('hd');
+    expect(formatBucket(comboCase)).toBe('combo');
+    expect(formatBucket(separate)).toBe('combo');
+    expect(formatBucket(nothing)).toBeNull();
+  });
+
+  it('paints the spine the same colour the filter sorts by', () => {
+    const separate = makeMovie({
+      copies: [makeCopy({ format: '4k' }), makeCopy({ format: 'hd' })],
+    });
+    expect(bestFormat(separate)).toBe(formatBucket(separate));
+  });
+
   it('is only fully lent out when no copy is left', () => {
     const loan = { to: 'Jan', since: '2026-01-01', note: null };
     const partly = makeMovie({
@@ -88,9 +112,31 @@ describe('filterMovies', () => {
   const blu = makeMovie({ title: 'Heat', copies: [makeCopy({ format: 'hd' })], watchCount: 3 });
   const combo = makeMovie({ title: 'Alien', copies: [makeCopy({ format: 'combo' })] });
 
-  it('includes combo cases when filtering for 4K', () => {
-    const result = filterMovies([uhd, blu, combo], { ...DEFAULT_FILTER, formats: ['4k'] });
-    expect(result.map((m) => m.title).sort()).toEqual(['Alien', 'Dune']);
+  it('keeps the three format buckets exclusive', () => {
+    const pick = (formats: DiscFormat[]) =>
+      filterMovies([uhd, blu, combo], { ...DEFAULT_FILTER, formats })
+        .map((m) => m.title)
+        .sort();
+
+    // A combo is "4K + Full HD" and nothing else — asking for 4K must not
+    // return it, which is the whole point of the separation.
+    expect(pick(['4k'])).toEqual(['Dune']);
+    expect(pick(['hd'])).toEqual(['Heat']);
+    expect(pick(['combo'])).toEqual(['Alien']);
+    expect(pick(['4k', 'hd'])).toEqual(['Dune', 'Heat']);
+  });
+
+  it('treats a separate UHD case and Blu-ray case as owning both', () => {
+    const twoCases = makeMovie({
+      title: 'Two cases',
+      copies: [makeCopy({ format: '4k' }), makeCopy({ format: 'hd' })],
+    });
+    const pick = (formats: DiscFormat[]) =>
+      filterMovies([twoCases], { ...DEFAULT_FILTER, formats }).map((m) => m.title);
+
+    expect(pick(['combo'])).toEqual(['Two cases']);
+    expect(pick(['4k'])).toEqual([]);
+    expect(pick(['hd'])).toEqual([]);
   });
 
   it('separates played from never played', () => {

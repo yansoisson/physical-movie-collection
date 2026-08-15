@@ -13,9 +13,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   land in the collection. Looks each line up on TMDB, adds a copy to a film
   already owned rather than a duplicate entry, skips a receipt line it has
   imported before, and supports `dryRun`.
+- **Wishlist rework.** Entries can be tagged as out now or not out yet, and
+  filtered on it. The full filter set from the collection — search, format,
+  genre, sort and direction — minus the ones that only mean something for
+  something you own. Removing asks first and moves the entry to a trash that
+  keeps it for 30 days, with restore and delete-for-good. Two or three columns
+  on a wide screen, since a wishlist outgrows a shelf.
+- **Exact release dates** from TMDB, and a sort to go with them. Existing
+  entries were backfilled.
+- Lists remember where you had scrolled to when you come back from a film.
 
 ### Fixed
 
+- The format filters overlapped: "Full HD" returned combo packs too. The three
+  are now exclusive — 4K means only 4K, Full HD means only Full HD, and
+  4K + Full HD means both.
 - Tapping a text field on iOS zoomed the page in and left it scrolling
   sideways, because the fields were 15px and Safari force-zooms anything under
   16px.

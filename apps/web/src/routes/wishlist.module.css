@@ -1,11 +1,80 @@
 .page {
-  max-width: 46rem;
+  max-width: var(--page-max);
   margin-inline: auto;
 }
 
+/* --- Toolbar --------------------------------------------------------------- */
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--s2);
+  margin-inline: calc(var(--page-pad) * -1);
+  padding: var(--s2) var(--page-pad);
+  background: var(--bg);
+}
+
+.toolbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto 0;
+  height: 14px;
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+
+.chips {
+  display: flex;
+  gap: var(--s2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--page-pad) * -1);
+  padding-inline: var(--page-pad);
+  scroll-padding-inline: var(--page-pad);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .toolbar,
+  .chips {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+.results {
+  margin: var(--s5) 0 var(--s4);
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The list -------------------------------------------------------------- */
+
+/*
+ * A wishlist outgrows a collection — it is everything you might ever buy — so
+ * on a wide screen it becomes columns rather than one long ribbon.
+ */
 .list {
   display: grid;
   gap: var(--s2);
+}
+
+@media (min-width: 760px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1180px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .row {
@@ -44,6 +113,7 @@
 .meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
   font-size: var(--text-sm);
   color: var(--ink-muted);
@@ -63,7 +133,80 @@
   gap: var(--s1);
 }
 
-.boughtBody {
+/* --- Availability ---------------------------------------------------------- */
+
+/*
+ * Deliberately not a format colour. Amber and Blu-ray blue mean "what is in
+ * the case" everywhere else in the app, and this is a different question.
+ */
+.upcoming {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* --- Trash ----------------------------------------------------------------- */
+
+.trashRow {
+  opacity: 0.75;
+}
+
+.daysLeft {
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.trashNotice {
+  margin-bottom: var(--s4);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+/* --- Sheets ---------------------------------------------------------------- */
+
+.boughtBody,
+.confirmBody {
   display: grid;
-  gap: var(--s5);
+  gap: var(--s4);
+}
+
+.confirmText {
+  font-size: var(--text-base);
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.filterGroup {
+  margin-bottom: var(--s5);
+}
+
+.filterGroupTitle {
+  display: block;
+  margin-bottom: var(--s2);
+}
+
+.filterOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.sortRow {
+  display: grid;
+  gap: var(--s2);
 }

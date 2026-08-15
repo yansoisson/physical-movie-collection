@@ -1,4 +1,11 @@
-import { DEFAULT_FILTER, parseFilter, type CollectionFilter } from '@physical-movies/core';
+import {
+  DEFAULT_FILTER,
+  DEFAULT_WISHLIST_FILTER,
+  parseFilter,
+  parseWishlistFilter,
+  type CollectionFilter,
+  type WishlistFilter,
+} from '@physical-movies/core';
 
 /**
  * The collection's search, filters and sort, remembered for the tab.
@@ -28,5 +35,24 @@ export function writeStoredFilter(filter: CollectionFilter): void {
   } catch {
     // Private mode and full quotas both land here. The filter still works for
     // as long as the screen is mounted.
+  }
+}
+
+const WISHLIST_KEY = 'physical-movies.wishlistFilter';
+
+export function readStoredWishlistFilter(): WishlistFilter {
+  try {
+    const raw = window.sessionStorage.getItem(WISHLIST_KEY);
+    return raw ? parseWishlistFilter(JSON.parse(raw)) : DEFAULT_WISHLIST_FILTER;
+  } catch {
+    return DEFAULT_WISHLIST_FILTER;
+  }
+}
+
+export function writeStoredWishlistFilter(filter: WishlistFilter): void {
+  try {
+    window.sessionStorage.setItem(WISHLIST_KEY, JSON.stringify(filter));
+  } catch {
+    // See above: a filter that cannot be remembered still works while mounted.
   }
 }

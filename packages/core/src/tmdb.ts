@@ -33,6 +33,7 @@ export interface TmdbSearchResult {
   title: string;
   originalTitle: string | null;
   year: number | null;
+  releaseDate: string | null;
   posterPath: string | null;
   overview: string | null;
 }
@@ -43,6 +44,7 @@ export interface TmdbMovieDetails {
   titleDe: string | null;
   originalTitle: string | null;
   year: number | null;
+  releaseDate: string | null;
   runtime: number | null;
   posterPath: string | null;
   backdropPath: string | null;
@@ -86,6 +88,11 @@ interface RawMovieResponse {
   overview?: string;
   genres?: Array<{ id: number; name: string }>;
   credits?: { crew?: Array<{ job?: string; name?: string }> };
+}
+
+/** TMDB sends an empty string for an unknown date, which is not a date. */
+function releaseDateOf(value: string | undefined): string | null {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
 function yearOf(releaseDate: string | undefined): number | null {
@@ -178,6 +185,7 @@ export function createTmdbClient(options: TmdbClientOptions): TmdbClient {
         title: blankToNull(result.title) ?? blankToNull(result.original_title) ?? 'Untitled',
         originalTitle: blankToNull(result.original_title),
         year: yearOf(result.release_date),
+        releaseDate: releaseDateOf(result.release_date),
         posterPath: result.poster_path ?? null,
         overview: blankToNull(result.overview),
       }));
@@ -214,6 +222,7 @@ export function createTmdbClient(options: TmdbClientOptions): TmdbClient {
         titleDe: germanTitle && germanTitle !== title ? germanTitle : null,
         originalTitle: blankToNull(en.original_title),
         year: yearOf(en.release_date),
+        releaseDate: releaseDateOf(en.release_date),
         runtime: typeof en.runtime === 'number' && en.runtime > 0 ? en.runtime : null,
         posterPath: en.poster_path ?? null,
         backdropPath: en.backdrop_path ?? null,

@@ -118,9 +118,20 @@ in the previous month.
   posterPath: string | null;
   runtime: number | null;
   desiredFormat: '4k' | 'hd' | 'combo' | null;
+  genreIds: number[];
+  buyable: boolean;                    // false while a film is still in cinemas
+  deletedAt: string | null;            // set while in the trash
   note: string | null;
   addedAt: string;
 }
+
+A removed entry is not deleted: `deletedAt` is stamped and it stays readable
+for 30 days so a mis-tap can be undone. Purging happens opportunistically when
+the app loads, because the free plan has no server to run a scheduled job on.
+
+Entries written before these fields existed are filled in on read by
+`normalizeWishlistItem`: no genres, buyable (that is why they were listed), and
+not deleted.
 ```
 
 "I bought it" moves the entry into `movies` with one copy of the chosen format

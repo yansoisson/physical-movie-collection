@@ -3,6 +3,7 @@ export * from './formats';
 export * from './genres';
 export * from './ids';
 export * from './search';
+export * from './wishlist';
 export * from './stats';
 export * from './recommendations';
 export * from './tmdb';

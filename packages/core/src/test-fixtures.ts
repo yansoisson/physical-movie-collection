@@ -23,6 +23,7 @@ export function makeMovie(overrides: Partial<Movie> = {}): Movie {
     titleDe: null,
     originalTitle: null,
     year: 2000,
+    releaseDate: null,
     runtime: 100,
     posterPath: null,
     backdropPath: null,

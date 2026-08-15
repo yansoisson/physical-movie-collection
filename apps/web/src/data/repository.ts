@@ -20,7 +20,7 @@ import {
   type WishlistItem,
 } from '@physical-movies/core';
 import { COLLECTIONS, getDb } from '../firebase';
-import type { ImportSummary, NewMovieInput, WatchInput } from '../app/context';
+import type { ImportSummary, NewMovieInput, NewWishlistInput, WatchInput } from '../app/context';
 
 /**
  * Every Firestore write in the app.
@@ -30,6 +30,9 @@ import type { ImportSummary, NewMovieInput, WatchInput } from '../app/context';
  */
 
 const now = () => new Date().toISOString();
+
+/** Firestore caps a batch at 500 operations. */
+const BATCH_LIMIT = 400;
 
 const moviesRef = () => collection(getDb(), COLLECTIONS.movies);
 const watchesRef = () => collection(getDb(), COLLECTIONS.watches);
@@ -52,6 +55,7 @@ export async function createMovie(input: NewMovieInput): Promise<string> {
     titleDe: input.titleDe ?? null,
     originalTitle: input.originalTitle ?? null,
     year: input.year,
+    releaseDate: input.releaseDate ?? null,
     runtime: input.runtime,
     posterPath: input.posterPath ?? null,
     backdropPath: input.backdropPath ?? null,
@@ -152,9 +156,16 @@ export async function deleteWatch(watch: Watch, siblings: Watch[]): Promise<void
 
 // --- Wishlist ----------------------------------------------------------------
 
-export async function addWishlistItem(item: Omit<WishlistItem, 'id' | 'addedAt'>): Promise<void> {
+export async function addWishlistItem(item: NewWishlistInput): Promise<void> {
   const ref = doc(wishlistRef());
-  const entry: WishlistItem = { ...item, id: ref.id, addedAt: now() };
+  const entry: WishlistItem = {
+    ...item,
+    genreIds: item.genreIds ?? [],
+    buyable: item.buyable ?? true,
+    deletedAt: null,
+    id: ref.id,
+    addedAt: now(),
+  };
   const batch = writeBatch(getDb());
   batch.set(ref, pruneUndefined(entry));
   await batch.commit();
@@ -164,8 +175,43 @@ export async function updateWishlistItem(id: string, patch: Partial<WishlistItem
   await updateDoc(wishlistDoc(id), pruneUndefined(patch));
 }
 
+/**
+ * Moves an entry to the trash rather than removing it.
+ *
+ * A wishlist is built up over months and a mis-tap on a phone is easy, so the
+ * entry stays readable for TRASH_RETENTION_DAYS and only then goes for good.
+ */
+export async function trashWishlistItem(id: string): Promise<void> {
+  await updateDoc(wishlistDoc(id), { deletedAt: now() });
+}
+
+export async function restoreWishlistItem(id: string): Promise<void> {
+  await updateDoc(wishlistDoc(id), { deletedAt: null });
+}
+
 export async function deleteWishlistItem(id: string): Promise<void> {
   await deleteDoc(wishlistDoc(id));
+}
+
+/**
+ * Clear out entries whose retention has run out.
+ *
+ * The free plan has no server to run a scheduled job on, so this happens
+ * opportunistically when the app loads. Failures are swallowed on purpose: an
+ * unpurged entry is untidy, not broken, and must never stop the app starting.
+ */
+export async function purgeExpiredWishlistItems(ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const doomed = ids.slice(0, BATCH_LIMIT);
+  try {
+    const batch = writeBatch(getDb());
+    for (const id of doomed) batch.delete(wishlistDoc(id));
+    await batch.commit();
+    return doomed.length;
+  } catch (error) {
+    console.error('Could not purge expired wishlist entries', error);
+    return 0;
+  }
 }
 
 /** "I bought it": the wishlist entry becomes a movie with its first copy. */
@@ -183,12 +229,13 @@ export async function moveWishlistItemToCollection(
     titleDe: item.titleDe ?? null,
     originalTitle: null,
     year: item.year,
+    releaseDate: item.releaseDate ?? null,
     runtime: item.runtime,
     posterPath: item.posterPath,
     backdropPath: null,
     overviewEn: null,
     overviewDe: null,
-    genreIds: [],
+    genreIds: item.genreIds ?? [],
     directors: [],
     copies: [{ id: createId(), format, edition: null, notes: null, purchasedAt: null, loan: null }],
     personalNote: item.note ?? null,
@@ -207,9 +254,6 @@ export async function moveWishlistItemToCollection(
 }
 
 // --- Import ------------------------------------------------------------------
-
-/** Firestore caps a batch at 500 operations. */
-const BATCH_LIMIT = 400;
 
 /**
  * Merge an export into this collection.

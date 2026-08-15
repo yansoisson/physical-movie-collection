@@ -1,8 +1,15 @@
-import { movieHasFormat, isFullyLoanedOut, loanedCopies } from './formats';
+import { formatBucket, isFullyLoanedOut, loanedCopies } from './formats';
 import { DISC_FORMATS, type DiscFormat, type Movie } from './types';
 import type { Locale } from './i18n/index';
 
-export type SortKey = 'title' | 'added' | 'year' | 'lastWatched' | 'watchCount' | 'runtime';
+export type SortKey =
+  | 'title'
+  | 'added'
+  | 'year'
+  | 'releaseDate'
+  | 'lastWatched'
+  | 'watchCount'
+  | 'runtime';
 export type SortDirection = 'asc' | 'desc';
 export type WatchState = 'all' | 'watched' | 'unwatched';
 export type LoanState = 'all' | 'loaned' | 'shelf';
@@ -23,6 +30,7 @@ export const SORT_KEYS: readonly SortKey[] = [
   'title',
   'added',
   'year',
+  'releaseDate',
   'lastWatched',
   'watchCount',
   'runtime',
@@ -94,7 +102,10 @@ export function displayTitle(movie: Pick<Movie, 'title' | 'titleDe'>, locale: Lo
 export function filterMovies(movies: Movie[], filter: CollectionFilter): Movie[] {
   return movies.filter((movie) => {
     if (filter.formats.length > 0) {
-      if (!filter.formats.some((format) => movieHasFormat(movie, format))) return false;
+      // The buckets are exclusive: a combo shows under "4K + Full HD" only,
+      // never under "4K UHD" as well.
+      const bucket = formatBucket(movie);
+      if (bucket === null || !filter.formats.includes(bucket)) return false;
     }
     if (filter.watchState === 'watched' && movie.watchCount === 0) return false;
     if (filter.watchState === 'unwatched' && movie.watchCount > 0) return false;
@@ -148,6 +159,17 @@ export function sortMovies(
         const nulls = byNullableNumber(a.year, b.year);
         if (nulls !== null) return nulls;
         result = (a.year ?? 0) - (b.year ?? 0);
+        break;
+      }
+      case 'releaseDate': {
+        // Fall back to the year so a film with only a year still sorts
+        // sensibly among films that have a full date.
+        const left = a.releaseDate ?? (a.year ? `${a.year}-00-00` : null);
+        const right = b.releaseDate ?? (b.year ? `${b.year}-00-00` : null);
+        if (left === null && right === null) result = 0;
+        else if (left === null) return 1;
+        else if (right === null) return -1;
+        else result = left.localeCompare(right);
         break;
       }
       case 'runtime': {

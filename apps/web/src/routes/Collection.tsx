@@ -26,6 +26,7 @@ import { Sheet } from '../components/Sheet';
 import { Button, Chip, EmptyState, IconButton, SearchInput, Segmented } from '../components/ui';
 import { readStoredFilter, writeStoredFilter } from '../lib/filterStorage';
 import { useFormatLabels } from '../lib/labels';
+import { useScrollRestoration } from '../lib/useScrollRestoration';
 import styles from './collection.module.css';
 
 const SORT_KEYS: SortKey[] = ['title', 'added', 'year', 'lastWatched', 'watchCount', 'runtime'];
@@ -34,6 +35,7 @@ const SORT_LABEL = {
   title: 'sort.title',
   added: 'sort.added',
   year: 'sort.year',
+  releaseDate: 'sort.releaseDate',
   lastWatched: 'sort.lastWatched',
   watchCount: 'sort.watchCount',
   runtime: 'sort.runtime',
@@ -55,6 +57,8 @@ export function Collection() {
   useEffect(() => {
     writeStoredFilter(filter);
   }, [filter]);
+
+  useScrollRestoration('collection');
 
   const visible = useMemo(
     () => filterAndSortMovies(movies, filter, locale),

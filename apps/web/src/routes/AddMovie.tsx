@@ -228,6 +228,7 @@ function ConfirmSheet({
         titleDe: details.titleDe,
         originalTitle: details.originalTitle,
         year: details.year,
+        releaseDate: details.releaseDate,
         runtime: details.runtime,
         posterPath: details.posterPath,
         backdropPath: details.backdropPath,
@@ -268,9 +269,11 @@ function ConfirmSheet({
         title: details?.title ?? result.title,
         titleDe: details?.titleDe ?? null,
         year: result.year,
+        releaseDate: details?.releaseDate ?? result.releaseDate,
         posterPath: result.posterPath,
         runtime: details?.runtime ?? null,
         desiredFormat: format,
+        genreIds: details?.genreIds ?? [],
         note: null,
       });
       onWishlisted();

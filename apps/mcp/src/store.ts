@@ -108,6 +108,7 @@ export interface NewMovie {
   titleDe?: string | null;
   originalTitle?: string | null;
   year: number | null;
+  releaseDate?: string | null;
   runtime: number | null;
   posterPath?: string | null;
   backdropPath?: string | null;
@@ -129,6 +130,7 @@ export async function createMovie(input: NewMovie): Promise<Movie> {
     titleDe: input.titleDe ?? null,
     originalTitle: input.originalTitle ?? null,
     year: input.year,
+    releaseDate: input.releaseDate ?? null,
     runtime: input.runtime,
     posterPath: input.posterPath ?? null,
     backdropPath: input.backdropPath ?? null,
@@ -158,11 +160,22 @@ export async function appendCopy(movie: Movie, copy: Copy): Promise<void> {
     });
 }
 
-export async function addWishlistItem(
-  item: Omit<WishlistItem, 'id' | 'addedAt'>,
-): Promise<WishlistItem> {
+export type NewWishlistItem = Omit<
+  WishlistItem,
+  'id' | 'addedAt' | 'genreIds' | 'buyable' | 'deletedAt'
+> &
+  Partial<Pick<WishlistItem, 'genreIds' | 'buyable'>>;
+
+export async function addWishlistItem(item: NewWishlistItem): Promise<WishlistItem> {
   const ref = db().collection('wishlist').doc();
-  const entry: WishlistItem = { ...item, id: ref.id, addedAt: new Date().toISOString() };
+  const entry: WishlistItem = {
+    ...item,
+    genreIds: item.genreIds ?? [],
+    buyable: item.buyable ?? true,
+    deletedAt: null,
+    id: ref.id,
+    addedAt: new Date().toISOString(),
+  };
   await ref.set(asDocument(pruneUndefined(entry)));
   return entry;
 }

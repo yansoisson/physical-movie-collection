@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { collection, onSnapshot, type FirestoreError } from 'firebase/firestore';
+import { collection, doc, onSnapshot, type FirestoreError } from 'firebase/firestore';
 import {
   expiredFromTrash,
   isInTrash,
+  normalizeSettings,
   normalizeWishlistItem,
   type Movie,
   type ParsedImport,
@@ -10,7 +11,7 @@ import {
   type WishlistItem,
 } from '@physical-movies/core';
 import { CollectionContext, type CollectionStatus } from './context';
-import { COLLECTIONS, getDb } from '../firebase';
+import { COLLECTIONS, SETTINGS_DOC, getDb } from '../firebase';
 import * as repository from '../data/repository';
 
 /**
@@ -25,13 +26,22 @@ type Loaded = { movies: Movie[]; watches: Watch[]; wishlist: WishlistItem[] };
 
 export function CollectionProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Loaded>({ movies: [], watches: [], wishlist: [] });
-  const [loaded, setLoaded] = useState({ movies: false, watches: false, wishlist: false });
+  const [settings, setSettings] = useState(() => normalizeSettings(null));
+  const [loaded, setLoaded] = useState({
+    movies: false,
+    watches: false,
+    wishlist: false,
+    settings: false,
+  });
   const [failure, setFailure] = useState<'denied' | 'error' | null>(null);
 
   // Derived, not stored: a second piece of state for "are we ready yet" could
-  // only ever disagree with the three subscriptions it summarises.
+  // only ever disagree with the subscriptions it summarises. Settings is in
+  // here so the shelf never paints in one sort order and then jumps to the
+  // stored one a moment later.
   const status: CollectionStatus =
-    failure ?? (loaded.movies && loaded.watches && loaded.wishlist ? 'ready' : 'loading');
+    failure ??
+    (loaded.movies && loaded.watches && loaded.wishlist && loaded.settings ? 'ready' : 'loading');
 
   useEffect(() => {
     const db = getDb();
@@ -61,6 +71,17 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       subscribe('movies', COLLECTIONS.movies),
       subscribe('watches', COLLECTIONS.watches),
       subscribe('wishlist', COLLECTIONS.wishlist),
+      // One document rather than a collection, and it legitimately does not
+      // exist yet on a shelf that has never opened Settings — an absent
+      // snapshot is a valid answer, not an error.
+      onSnapshot(
+        doc(db, COLLECTIONS.settings, SETTINGS_DOC),
+        (snapshot) => {
+          setSettings(normalizeSettings(snapshot.data() ?? null));
+          setLoaded((current) => ({ ...current, settings: true }));
+        },
+        onError,
+      ),
     ];
 
     return () => {
@@ -113,6 +134,11 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       wishlistTrash: wishlist.trash,
       movieById: indexes.movieById,
       watchesByMovie: indexes.watchesByMovie,
+      settings,
+
+      // Written whole: the caller hands back the settings it wants, built with
+      // the helpers in core, so there is no half-applied state to reason about.
+      saveSettings: repository.saveSettings,
 
       addMovie: repository.createMovie,
       updateMovie: repository.updateMovie,
@@ -132,10 +158,21 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       deleteWishlistItem: repository.deleteWishlistItem,
       moveWishlistItemToCollection: repository.moveWishlistItemToCollection,
 
-      importCollection: (parsed: ParsedImport) =>
-        repository.importCollection(parsed, new Set(data.movies.map((movie) => movie.id))),
+      importCollection: async (parsed: ParsedImport) => {
+        const summary = await repository.importCollection(
+          parsed,
+          new Set(data.movies.map((movie) => movie.id)),
+        );
+        // Restore the location names only onto a shelf that has none of its
+        // own — an import merges, and silently renaming somebody's shelves
+        // would be a strange thing for "import" to do.
+        if (parsed.settings && settings.locations.length === 0) {
+          await repository.saveSettings({ ...settings, ...parsed.settings });
+        }
+        return summary;
+      },
     }),
-    [status, data.movies, data.watches, wishlist, indexes],
+    [status, data.movies, data.watches, wishlist, indexes, settings],
   );
 
   return <CollectionContext value={value}>{children}</CollectionContext>;

@@ -4,6 +4,7 @@ import {
   doc,
   getDocs,
   query,
+  setDoc,
   updateDoc,
   where,
   writeBatch,
@@ -12,6 +13,7 @@ import {
   createId,
   pruneUndefined,
   watchSummary,
+  type AppSettings,
   type Copy,
   type DiscFormat,
   type Movie,
@@ -19,7 +21,7 @@ import {
   type Watch,
   type WishlistItem,
 } from '@physical-movies/core';
-import { COLLECTIONS, getDb } from '../firebase';
+import { COLLECTIONS, SETTINGS_DOC, getDb } from '../firebase';
 import type { ImportSummary, NewMovieInput, NewWishlistInput, WatchInput } from '../app/context';
 
 /**
@@ -38,9 +40,24 @@ const moviesRef = () => collection(getDb(), COLLECTIONS.movies);
 const watchesRef = () => collection(getDb(), COLLECTIONS.watches);
 const wishlistRef = () => collection(getDb(), COLLECTIONS.wishlist);
 
+const settingsDoc = () => doc(getDb(), COLLECTIONS.settings, SETTINGS_DOC);
+
 const movieDoc = (id: string) => doc(getDb(), COLLECTIONS.movies, id);
 const watchDoc = (id: string) => doc(getDb(), COLLECTIONS.watches, id);
 const wishlistDoc = (id: string) => doc(getDb(), COLLECTIONS.wishlist, id);
+
+// --- Settings ----------------------------------------------------------------
+
+/**
+ * The whole settings document, written at once.
+ *
+ * It is one small document that only ever changes by a deliberate tap, so
+ * there is nothing to gain from patching individual fields — and writing it
+ * whole means the shape on disk always matches the shape in the app.
+ */
+export async function saveSettings(settings: AppSettings): Promise<void> {
+  await setDoc(settingsDoc(), settings);
+}
 
 // --- Movies ------------------------------------------------------------------
 

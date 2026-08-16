@@ -1,10 +1,17 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   ImportError,
+  MAX_LOCATION_NAME,
   buildExport,
+  createId,
   exportFilename,
   parseExport,
+  withDefaultLocation,
+  withLocation,
+  withRenamedLocation,
+  withoutLocation,
   type LocalePreference,
+  type ShelfLocation,
 } from '@physical-movies/core';
 import {
   useAuth,
@@ -16,7 +23,8 @@ import {
 } from '../app/context';
 import { Icon } from '../components/Icon';
 import { PageHeader, Section } from '../components/Page';
-import { Button, Segmented } from '../components/ui';
+import { Sheet } from '../components/Sheet';
+import { Button, Field, IconButton, Segmented, TextInput } from '../components/ui';
 import { downloadText } from '../lib/download';
 import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './settings.module.css';
@@ -38,6 +46,7 @@ export function Settings() {
       movies: collection.movies,
       watches: collection.watches,
       wishlist: collection.wishlist,
+      settings: collection.settings,
       appVersion: __APP_VERSION__,
     });
     downloadText(exportFilename(), JSON.stringify(payload, null, 2));
@@ -103,6 +112,8 @@ export function Settings() {
         </div>
       </Section>
 
+      <LocationSettings />
+
       <Section title={t('settings.data')}>
         <div className={styles.group}>
           <div className={styles.dataRow}>
@@ -164,6 +175,212 @@ export function Settings() {
           <p className={styles.credit}>{t('settings.tmdbCredit')}</p>
         </div>
       </Section>
+    </div>
+  );
+}
+
+/**
+ * Where the discs are.
+ *
+ * The list is deliberately small: a name and which one is the default. A disc
+ * that does not name a location counts as being at the default, so adding the
+ * first location silently places everything already on the shelf rather than
+ * asking about several hundred discs one at a time.
+ */
+function LocationSettings() {
+  const { t } = useI18n();
+  const collection = useCollection();
+  const toast = useToast();
+  const fieldId = useId();
+
+  const [name, setName] = useState('');
+  const [renaming, setRenaming] = useState<ShelfLocation | null>(null);
+  const [removing, setRemoving] = useState<ShelfLocation | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const settings = collection.settings;
+
+  const save = async (next: typeof settings) => {
+    setBusy(true);
+    try {
+      await collection.saveSettings(next);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const add = async () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setName('');
+    await save(withLocation(settings, { id: createId(), name: trimmed }));
+    toast.show(t('settings.locations.added', { name: trimmed }));
+  };
+
+  const confirmRemoval = async () => {
+    if (!removing) return;
+    const gone = removing;
+    setRemoving(null);
+    await save(withoutLocation(settings, gone.id));
+    toast.show(t('settings.locations.removed', { name: gone.name }));
+  };
+
+  return (
+    <Section title={t('settings.locations')}>
+      <p className={styles.hint}>{t('settings.locations.hint')}</p>
+
+      {settings.locations.length === 0 ? (
+        <p className={styles.hint}>{t('settings.locations.empty')}</p>
+      ) : (
+        <ul className={styles.locationList}>
+          {settings.locations.map((location) => {
+            const isDefault = location.id === settings.defaultLocationId;
+            return (
+              <li key={location.id} className={styles.locationRow}>
+                <button
+                  type="button"
+                  className={styles.locationName}
+                  onClick={() => setRenaming(location)}
+                  aria-label={t('settings.locations.rename', { name: location.name })}
+                >
+                  <span>{location.name}</span>
+                  {isDefault && (
+                    <span className={styles.defaultTag}>{t('settings.locations.default')}</span>
+                  )}
+                </button>
+                {!isDefault && (
+                  <IconButton
+                    name="check"
+                    label={t('settings.locations.makeDefault')}
+                    disabled={busy}
+                    onClick={() => void save(withDefaultLocation(settings, location.id))}
+                  />
+                )}
+                <IconButton
+                  name="trash"
+                  label={t('settings.locations.remove', { name: location.name })}
+                  disabled={busy}
+                  onClick={() => setRemoving(location)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {settings.defaultLocationId !== null && (
+        <p className={styles.hint}>{t('settings.locations.defaultHint')}</p>
+      )}
+
+      <div className={styles.locationAdd}>
+        <Field label={t('settings.locations.add')} htmlFor={`${fieldId}-name`}>
+          <TextInput
+            id={`${fieldId}-name`}
+            value={name}
+            maxLength={MAX_LOCATION_NAME}
+            placeholder={t('settings.locations.namePlaceholder')}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void add();
+            }}
+          />
+        </Field>
+        <Button disabled={busy || name.trim() === ''} onClick={() => void add()}>
+          {t('settings.locations.save')}
+        </Button>
+      </div>
+
+      <RenameSheet
+        location={renaming}
+        onClose={() => setRenaming(null)}
+        onRename={(id, next) => {
+          setRenaming(null);
+          void save(withRenamedLocation(settings, id, next));
+        }}
+      />
+
+      <Sheet
+        open={removing !== null}
+        onClose={() => setRemoving(null)}
+        title={t('settings.locations.deleteTitle', { name: removing?.name ?? '' })}
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            <Button onClick={() => setRemoving(null)}>{t('common.cancel')}</Button>
+            <Button variant="danger" onClick={() => void confirmRemoval()}>
+              {t('settings.locations.deleteAction')}
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.hint}>{t('settings.locations.deleteBody')}</p>
+      </Sheet>
+    </Section>
+  );
+}
+
+/** Keyed on the location so the field starts from the current name each time. */
+function RenameSheet({
+  location,
+  onClose,
+  onRename,
+}: {
+  location: ShelfLocation | null;
+  onClose(): void;
+  onRename(id: string, name: string): void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <Sheet
+      open={location !== null}
+      onClose={onClose}
+      title={t('settings.locations.rename', { name: location?.name ?? '' })}
+      closeLabel={t('common.close')}
+    >
+      {location && (
+        <RenameForm key={location.id} location={location} onRename={onRename} onCancel={onClose} />
+      )}
+    </Sheet>
+  );
+}
+
+function RenameForm({
+  location,
+  onRename,
+  onCancel,
+}: {
+  location: ShelfLocation;
+  onRename(id: string, name: string): void;
+  onCancel(): void;
+}) {
+  const { t } = useI18n();
+  const fieldId = useId();
+  const [draft, setDraft] = useState(location.name);
+
+  return (
+    <div className={styles.locationAdd}>
+      <Field label={t('settings.locations')} htmlFor={`${fieldId}-rename`}>
+        <TextInput
+          id={`${fieldId}-rename`}
+          value={draft}
+          maxLength={MAX_LOCATION_NAME}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && draft.trim() !== '') onRename(location.id, draft);
+          }}
+        />
+      </Field>
+      <Button
+        variant="primary"
+        disabled={draft.trim() === ''}
+        onClick={() => onRename(location.id, draft)}
+      >
+        {t('common.save')}
+      </Button>
+      <Button variant="ghost" onClick={onCancel}>
+        {t('common.cancel')}
+      </Button>
     </div>
   );
 }

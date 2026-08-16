@@ -1,4 +1,5 @@
 import { formatBucket, isFullyLoanedOut, loanedCopies } from './formats';
+import { EMPTY_LOCATIONS, movieIsAtLocation, type LocationBook } from './locations';
 import { DISC_FORMATS, type DiscFormat, type Movie } from './types';
 import type { Locale } from './i18n/index';
 
@@ -15,6 +16,8 @@ export interface CollectionFilter {
   loanState: LoanState;
   /** OR-ed together. Empty means "any genre". */
   genreIds: number[];
+  /** OR-ed together. Empty means "anywhere". Resolved against the settings. */
+  locationIds: string[];
   sort: SortKey;
   direction: SortDirection;
 }
@@ -37,6 +40,7 @@ export const DEFAULT_FILTER: CollectionFilter = {
   watchState: 'all',
   loanState: 'all',
   genreIds: [],
+  locationIds: [],
   sort: 'title',
   direction: 'asc',
 };
@@ -91,8 +95,15 @@ export function displayTitle(movie: Pick<Movie, 'title' | 'titleDe'>, locale: Lo
   return movie.title;
 }
 
-export function filterMovies(movies: Movie[], filter: CollectionFilter): Movie[] {
+export function filterMovies(
+  movies: Movie[],
+  filter: CollectionFilter,
+  locations: LocationBook = EMPTY_LOCATIONS,
+): Movie[] {
   return movies.filter((movie) => {
+    // Where a disc is lives on the copy, and what an unmarked copy counts as
+    // lives in the settings, so this one predicate needs both.
+    if (!movieIsAtLocation(movie, filter.locationIds, locations)) return false;
     if (filter.formats.length > 0) {
       // The buckets are exclusive: a combo shows under "4K + Full HD" only,
       // never under "4K UHD" as well.
@@ -184,8 +195,9 @@ export function filterAndSortMovies(
   movies: Movie[],
   filter: CollectionFilter,
   locale: Locale,
+  locations: LocationBook = EMPTY_LOCATIONS,
 ): Movie[] {
-  return sortMovies(filterMovies(movies, filter), filter.sort, filter.direction, locale);
+  return sortMovies(filterMovies(movies, filter, locations), filter.sort, filter.direction, locale);
 }
 
 /**
@@ -216,12 +228,17 @@ export function parseFilter(value: unknown): CollectionFilter {
       )
     : DEFAULT_FILTER.genreIds;
 
+  const locationIds = Array.isArray(raw.locationIds)
+    ? raw.locationIds.filter((entry): entry is string => typeof entry === 'string')
+    : DEFAULT_FILTER.locationIds;
+
   return {
     query: typeof raw.query === 'string' ? raw.query : DEFAULT_FILTER.query,
     formats: [...new Set(formats)],
     watchState: oneOf<WatchState>(raw.watchState, WATCH_STATES, DEFAULT_FILTER.watchState),
     loanState: oneOf<LoanState>(raw.loanState, LOAN_STATES, DEFAULT_FILTER.loanState),
     genreIds: [...new Set(genreIds)],
+    locationIds: [...new Set(locationIds)],
     // 'year' was the old name for this, and may still be sitting in a tab's
     // session storage.
     sort:
@@ -239,5 +256,6 @@ export function activeFilterCount(filter: CollectionFilter): number {
   if (filter.watchState !== 'all') count += 1;
   if (filter.loanState !== 'all') count += 1;
   if (filter.genreIds.length > 0) count += 1;
+  if (filter.locationIds.length > 0) count += 1;
   return count;
 }

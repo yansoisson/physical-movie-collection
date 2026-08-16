@@ -1,5 +1,7 @@
 export * from './types';
 export * from './formats';
+export * from './locations';
+export * from './settings';
 export * from './genres';
 export * from './ids';
 export * from './search';

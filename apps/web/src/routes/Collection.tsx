@@ -47,16 +47,34 @@ const SORT_LABEL: Record<SortKey, MessageKey> = {
 
 export function Collection() {
   const { t, locale } = useI18n();
-  const { movies, watches } = useCollection();
+  const { movies, watches, settings, saveSettings } = useCollection();
   const navigate = useNavigate();
   const formatLabels = useFormatLabels();
 
   // Seeded from the tab's remembered filter so that opening a movie and coming
-  // back does not silently reset the sort and filters.
-  const [filter, setFilter] = useState<CollectionFilter>(readStoredFilter);
+  // back does not silently reset it.
+  const [localFilter, setLocalFilter] = useState<CollectionFilter>(readStoredFilter);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [surprise, setSurprise] = useState<ReturnType<typeof surpriseMe>>(null);
   const [surpriseOpen, setSurpriseOpen] = useState(false);
+
+  /**
+   * Filters are per tab; the sort is not.
+   *
+   * Which films you are looking at right now is a passing thought, but the
+   * order you like your shelf in is a preference — so the sort comes from the
+   * settings document and follows you to any device, while the rest stays in
+   * session storage. Composing them here means there is exactly one filter
+   * object downstream and no second copy of the sort to fall out of step.
+   */
+  const filter = useMemo<CollectionFilter>(
+    () => ({
+      ...localFilter,
+      sort: settings.collectionSort.key,
+      direction: settings.collectionSort.direction,
+    }),
+    [localFilter, settings.collectionSort],
+  );
 
   useEffect(() => {
     writeStoredFilter(filter);
@@ -65,8 +83,8 @@ export function Collection() {
   useScrollRestoration('collection');
 
   const visible = useMemo(
-    () => filterAndSortMovies(movies, filter, locale),
-    [movies, filter, locale],
+    () => filterAndSortMovies(movies, filter, locale, settings),
+    [movies, filter, locale, settings],
   );
 
   const totalDiscs = useMemo(
@@ -90,7 +108,19 @@ export function Collection() {
 
   const activeCount = activeFilterCount(filter);
   const patch = (next: Partial<CollectionFilter>) =>
-    setFilter((current) => ({ ...current, ...next }));
+    setLocalFilter((current) => ({ ...current, ...next }));
+
+  const setSort = (key: SortKey) =>
+    void saveSettings({ ...settings, collectionSort: { ...settings.collectionSort, key } });
+  const setDirection = (direction: SortDirection) =>
+    void saveSettings({ ...settings, collectionSort: { ...settings.collectionSort, direction } });
+
+  const toggleLocation = (id: string) =>
+    patch({
+      locationIds: filter.locationIds.includes(id)
+        ? filter.locationIds.filter((entry) => entry !== id)
+        : [...filter.locationIds, id],
+    });
 
   const toggleFormat = (format: DiscFormat) =>
     patch({
@@ -138,6 +168,11 @@ export function Collection() {
         actions={
           <>
             <IconButton name="dice" label={t('collection.surprise')} onClick={rollDice} />
+            <IconButton
+              name="print"
+              label={t('collection.print')}
+              onClick={() => void navigate('/print')}
+            />
             <IconButton
               name="sliders"
               label={
@@ -200,7 +235,7 @@ export function Collection() {
           title={t('collection.noResults.title')}
           body={t('collection.noResults.body')}
           action={
-            <Button onClick={() => setFilter(DEFAULT_FILTER)}>
+            <Button onClick={() => setLocalFilter(DEFAULT_FILTER)}>
               {t('collection.clearFilters')}
             </Button>
           }
@@ -216,7 +251,7 @@ export function Collection() {
         closeLabel={t('common.close')}
         footer={
           <>
-            <Button onClick={() => setFilter({ ...DEFAULT_FILTER, query: filter.query })}>
+            <Button onClick={() => setLocalFilter({ ...DEFAULT_FILTER, query: filter.query })}>
               {t('common.reset')}
             </Button>
             <Button variant="primary" onClick={() => setFiltersOpen(false)}>
@@ -268,6 +303,23 @@ export function Collection() {
           />
         </div>
 
+        {settings.locations.length > 0 && (
+          <div className={styles.filterGroup}>
+            <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('filter.location')}</span>
+            <div className={styles.filterOptions}>
+              {settings.locations.map((location) => (
+                <Chip
+                  key={location.id}
+                  selected={filter.locationIds.includes(location.id)}
+                  onClick={() => toggleLocation(location.id)}
+                >
+                  {location.name}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
+
         {availableGenres.length > 0 && (
           <div className={styles.filterGroup}>
             <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('filter.genres')}</span>
@@ -290,7 +342,7 @@ export function Collection() {
           <div className={styles.sortRow}>
             <div className={styles.filterOptions}>
               {SORT_KEYS.map((key) => (
-                <Chip key={key} selected={filter.sort === key} onClick={() => patch({ sort: key })}>
+                <Chip key={key} selected={filter.sort === key} onClick={() => setSort(key)}>
                   {t(SORT_LABEL[key])}
                 </Chip>
               ))}
@@ -298,7 +350,7 @@ export function Collection() {
             <Segmented<SortDirection>
               label={t('collection.sort')}
               value={filter.direction}
-              onChange={(direction) => patch({ direction })}
+              onChange={setDirection}
               options={[
                 { value: 'asc', label: t('sort.ascending') },
                 { value: 'desc', label: t('sort.descending') },

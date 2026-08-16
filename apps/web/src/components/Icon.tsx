@@ -82,6 +82,14 @@ const SHAPES: Record<string, ReactNode> = {
       <path d="M13.5 17.5h3" />
     </>
   ),
+  print: (
+    <>
+      {/* The sheet going in, the machine, the sheet coming out. */}
+      <path d="M7 8.5V3.5h10v5" />
+      <path d="M7 17.5H5a1.5 1.5 0 01-1.5-1.5v-5A1.5 1.5 0 015 9.5h14a1.5 1.5 0 011.5 1.5v5a1.5 1.5 0 01-1.5 1.5h-2" />
+      <path d="M7 14.5h10v6H7z" />
+    </>
+  ),
   trash: (
     <>
       <path d="M3.5 6.5h17" />

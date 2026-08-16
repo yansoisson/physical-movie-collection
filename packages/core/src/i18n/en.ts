@@ -184,6 +184,41 @@ export const en = {
   'watch.empty': 'No watches logged yet.',
 
   // --- Adding a movie -----------------------------------------------------
+  'filter.location': 'Location',
+
+  // --- Locations -------------------------------------------------------------
+  'settings.locations': 'Locations',
+  'settings.locations.hint':
+    'Where the discs actually are, so you can tell what is within reach tonight.',
+  'settings.locations.empty':
+    'No locations yet. Add the first one and every disc you already own counts as being there.',
+  'settings.locations.add': 'Add a location',
+  'settings.locations.namePlaceholder': 'Living room',
+  'settings.locations.save': 'Add',
+  'settings.locations.default': 'Default',
+  'settings.locations.makeDefault': 'Make this the default',
+  'settings.locations.defaultHint':
+    'A disc that does not say where it is counts as being here — which is every disc added before you set this up.',
+  'settings.locations.rename': 'Rename {name}',
+  'settings.locations.remove': 'Delete {name}',
+  'settings.locations.added': '{name} added',
+  'settings.locations.removed': '{name} deleted',
+  'settings.locations.deleteTitle': 'Delete {name}?',
+  'settings.locations.deleteBody':
+    'The discs kept there are not deleted — they fall back to the default location.',
+  'settings.locations.deleteAction': 'Delete the location',
+  'copy.location': 'Where it is',
+
+  // --- Printing --------------------------------------------------------------
+  'collection.print': 'Print or save as PDF',
+  'print.title': 'Collection',
+  'print.subtitle': '{count} films · {discs} discs',
+  'print.action': 'Print',
+  'print.back': 'Back',
+  'print.preparing': 'Loading the covers…',
+  'print.hint': 'Print, or choose "Save as PDF" in the print dialogue.',
+  'print.filtered': 'Filtered: {summary}',
+  'print.empty': 'Nothing matches the current filters.',
   'add.title': 'Add a movie',
   'add.searchPlaceholder': 'Search for a title',
   'add.searchHint': 'Results come from TMDB.',

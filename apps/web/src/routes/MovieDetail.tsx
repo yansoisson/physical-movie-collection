@@ -5,10 +5,12 @@ import {
   bestFormat,
   createId,
   displayTitle,
+  effectiveLocationId,
   formatDate,
   formatDuration,
   formatRelativeDate,
   genreNames,
+  locationName,
   type Copy,
   type Movie,
   type Watch,
@@ -255,13 +257,20 @@ export function MovieDetail() {
               <span className={styles.copySpine} data-format={copy.format} aria-hidden="true" />
               <span className={styles.copyText}>
                 <span className={styles.copyName}>{formatLabels.long(copy.format)}</span>
-                {(copy.edition || copy.purchasedAt) && (
-                  <span className={styles.copyMeta}>
-                    {[copy.edition, copy.purchasedAt ? formatDate(copy.purchasedAt, locale) : null]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                )}
+                {(() => {
+                  const where = locationName(
+                    effectiveLocationId(copy, collection.settings),
+                    collection.settings,
+                  );
+                  const meta = [
+                    where,
+                    copy.edition,
+                    copy.purchasedAt ? formatDate(copy.purchasedAt, locale) : null,
+                  ].filter(Boolean);
+                  return meta.length > 0 ? (
+                    <span className={styles.copyMeta}>{meta.join(' · ')}</span>
+                  ) : null;
+                })()}
                 {copy.loan && (
                   <span className={styles.copyLoan}>
                     <Icon name="handoff" size={13} />

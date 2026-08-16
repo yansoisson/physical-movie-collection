@@ -47,12 +47,25 @@ export function Wishlist() {
   const navigate = useNavigate();
   const formatLabels = useFormatLabels();
 
-  const [filter, setFilter] = useState<WishlistFilter>(readStoredWishlistFilter);
+  const [localFilter, setLocalFilter] = useState<WishlistFilter>(readStoredWishlistFilter);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showTrash, setShowTrash] = useState(false);
   const [buying, setBuying] = useState<WishlistItem | null>(null);
   const [confirming, setConfirming] = useState<{ item: WishlistItem; forever: boolean } | null>(
     null,
+  );
+
+  /**
+   * As on the collection: the filters are a passing thought and stay in the
+   * tab, the sort is a preference and lives in the settings document.
+   */
+  const filter = useMemo<WishlistFilter>(
+    () => ({
+      ...localFilter,
+      sort: collection.settings.wishlistSort.key,
+      direction: collection.settings.wishlistSort.direction,
+    }),
+    [localFilter, collection.settings.wishlistSort],
   );
 
   useEffect(() => {
@@ -77,7 +90,18 @@ export function Wishlist() {
 
   const activeCount = activeWishlistFilterCount(filter);
   const patch = (next: Partial<WishlistFilter>) =>
-    setFilter((current) => ({ ...current, ...next }));
+    setLocalFilter((current) => ({ ...current, ...next }));
+
+  const setSort = (key: WishlistSortKey) =>
+    void collection.saveSettings({
+      ...collection.settings,
+      wishlistSort: { ...collection.settings.wishlistSort, key },
+    });
+  const setDirection = (direction: SortDirection) =>
+    void collection.saveSettings({
+      ...collection.settings,
+      wishlistSort: { ...collection.settings.wishlistSort, direction },
+    });
 
   const toggleFormat = (format: DiscFormat) =>
     patch({
@@ -233,7 +257,7 @@ export function Wishlist() {
             title={t('wishlist.noResults.title')}
             body={t('wishlist.noResults.body')}
             action={
-              <Button onClick={() => setFilter(DEFAULT_WISHLIST_FILTER)}>
+              <Button onClick={() => setLocalFilter(DEFAULT_WISHLIST_FILTER)}>
                 {t('collection.clearFilters')}
               </Button>
             }
@@ -340,7 +364,9 @@ export function Wishlist() {
         closeLabel={t('common.close')}
         footer={
           <>
-            <Button onClick={() => setFilter({ ...DEFAULT_WISHLIST_FILTER, query: filter.query })}>
+            <Button
+              onClick={() => setLocalFilter({ ...DEFAULT_WISHLIST_FILTER, query: filter.query })}
+            >
               {t('common.reset')}
             </Button>
             <Button variant="primary" onClick={() => setFiltersOpen(false)}>
@@ -402,7 +428,7 @@ export function Wishlist() {
           <div className={styles.sortRow}>
             <div className={styles.filterOptions}>
               {WISHLIST_SORT_KEYS.map((key) => (
-                <Chip key={key} selected={filter.sort === key} onClick={() => patch({ sort: key })}>
+                <Chip key={key} selected={filter.sort === key} onClick={() => setSort(key)}>
                   {t(SORT_LABEL[key])}
                 </Chip>
               ))}
@@ -410,7 +436,7 @@ export function Wishlist() {
             <Segmented<SortDirection>
               label={t('collection.sort')}
               value={filter.direction}
-              onChange={(direction) => patch({ direction })}
+              onChange={setDirection}
               options={[
                 { value: 'asc', label: t('sort.ascending') },
                 { value: 'desc', label: t('sort.descending') },

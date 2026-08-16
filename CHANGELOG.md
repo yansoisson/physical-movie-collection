@@ -13,6 +13,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   land in the collection. Looks each line up on TMDB, adds a copy to a film
   already owned rather than a duplicate entry, skips a receipt line it has
   imported before, and supports `dryRun`.
+- **Locations.** Name the places your discs actually live — the living room,
+  a parent's place, the box in the cellar — in Settings, and set which one a
+  disc belongs to on the copy itself. The collection filters by it, so "what
+  can we actually watch tonight" is one tap. One location is the default, and
+  a disc that does not name one counts as being there: everything already on
+  the shelf was placed the moment the first location was added, and deleting a
+  location never leaves a disc nowhere.
+- **Print, or save as PDF.** From the collection, with covers, honouring the
+  filters and sort you are looking at. Made for the half hour before people
+  come over: put it on the table and everyone reads it at once instead of
+  passing a phone around. It waits for every cover to load before offering the
+  print dialogue, and forces the light palette so a shelf printed from dark
+  mode does not come out as pages of black ink.
+- **The sort now follows you.** Collection and wishlist both keep their sort
+  order in the collection itself rather than in the browser tab, so setting it
+  once is enough — on the phone and on the laptop. The filters stay per tab,
+  because which films you are looking at right now is a passing thought.
 - **Suggestions on the Add screen.** With nothing typed it now shows what is
   trending on TMDB this week, so the screen opens with something to look at
   rather than an empty search box. Series cannot appear, and anything that

@@ -16,6 +16,7 @@ import { AddMovie } from './routes/AddMovie';
 import { Collection } from './routes/Collection';
 import { Insights } from './routes/Insights';
 import { MovieDetail } from './routes/MovieDetail';
+import { PrintList } from './routes/PrintList';
 import { Settings } from './routes/Settings';
 import { Wishlist } from './routes/Wishlist';
 
@@ -49,6 +50,8 @@ function AllowlistGate() {
 
   return (
     <Routes>
+      {/* Outside the shell: a printed page should carry no navigation. */}
+      <Route path="print" element={<PrintList />} />
       <Route element={<AppShell />}>
         <Route index element={<Collection />} />
         <Route path="movie/:movieId" element={<MovieDetail />} />

@@ -1,6 +1,7 @@
 import { createContext, use } from 'react';
 import type { User } from 'firebase/auth';
 import type {
+  AppSettings,
   Copy,
   DiscFormat,
   Locale,
@@ -146,6 +147,8 @@ export interface CollectionContextValue {
   wishlist: WishlistItem[];
   /** Deleted entries still inside their retention window. */
   wishlistTrash: WishlistItem[];
+  /** Where the discs are, and the sort you prefer. Never null: defaults stand in. */
+  settings: AppSettings;
   /** Indexed for detail lookups. */
   movieById: Map<string, Movie>;
   watchesByMovie: Map<string, Watch[]>;
@@ -167,6 +170,8 @@ export interface CollectionContextValue {
   /** Irreversible. Only offered from the trash. */
   deleteWishlistItem(id: string): Promise<void>;
   moveWishlistItemToCollection(item: WishlistItem, format: DiscFormat): Promise<string>;
+
+  saveSettings(settings: AppSettings): Promise<void>;
 
   importCollection(parsed: ParsedImport): Promise<ImportSummary>;
 }

@@ -70,6 +70,11 @@ const RUN = Date.now().toString(36);
 
 const DOC = { fields: { title: { stringValue: 'Alien' }, watchCount: { integerValue: '0' } } };
 
+/** Where the discs are is as private as the collection itself. */
+const SETTINGS_DOC = {
+  fields: { defaultLocationId: { stringValue: 'home' } },
+};
+
 const results = [];
 const expect = (name, actual, wanted) =>
   results.push({ check: name, got: actual, want: wanted, pass: actual === wanted });
@@ -109,6 +114,7 @@ try {
 
   expect('anonymous read is refused', await attempt('GET', '/movies', null), 403);
   expect('signed in, before any claim', await attempt('GET', '/movies', token(OWNER)), 403);
+  expect('settings, before any claim', await attempt('GET', '/settings/app', token(OWNER)), 403);
   expect(
     'signed-in write, before any claim',
     await attempt('POST', `/movies?documentId=m-${RUN}`, token(OWNER), DOC),
@@ -122,6 +128,22 @@ try {
   expect('owner reads movies', await attempt('GET', '/movies', token(OWNER)), 200);
   expect('owner reads watches', await attempt('GET', '/watches', token(OWNER)), 200);
   expect('owner reads wishlist', await attempt('GET', '/wishlist', token(OWNER)), 200);
+  expect(
+    'owner writes settings',
+    await attempt('PATCH', '/settings/app', token(OWNER), SETTINGS_DOC),
+    200,
+  );
+  expect('owner reads settings', await attempt('GET', '/settings/app', token(OWNER)), 200);
+  expect(
+    'a stranger cannot read where the discs are',
+    await attempt('GET', '/settings/app', token(STRANGER)),
+    403,
+  );
+  expect(
+    'a stranger cannot rewrite the settings',
+    await attempt('PATCH', '/settings/app', token(STRANGER), SETTINGS_DOC),
+    403,
+  );
   expect(
     'owner writes a movie',
     await attempt('POST', `/movies?documentId=m-${RUN}`, token(OWNER), DOC),

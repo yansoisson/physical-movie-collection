@@ -50,6 +50,11 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
 
+    // Where the discs are, and the sort order you prefer. One document.
+    match /settings/{settingId} {
+      allow read, write: if isOwner();
+    }
+
     // Anything not named above is closed. Firestore denies by default; this is
     // here so the intent is explicit to anyone reading the file.
     match /{document=**} {

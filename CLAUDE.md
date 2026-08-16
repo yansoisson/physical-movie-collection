@@ -43,6 +43,13 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   or wide). Type 4 alone is a streaming exclusive and type 6 is TV. The Add
   screen's suggestions filter on this, which costs one `/movie/{id}/release_dates`
   request per candidate — there is no field on the trending response for it.
+- **A location lives on the copy, not the movie**, because a copy is the thing
+  that is physically somewhere. `locationId` absent means the default
+  location, so nothing needed migrating and deleting a location cannot orphan
+  a disc — see `packages/core/src/locations.ts`.
+- **Theme and language are local; locations and sort order are not.** Anything
+  about the device stays in the browser, anything about the collection goes in
+  `settings/app` in Firestore and follows the user between devices.
 - **Dates are ISO strings**, never Firestore Timestamps — an export is exactly
   what is stored.
 - **A watch stores a runtime snapshot** so a later TMDB correction cannot
@@ -84,6 +91,11 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   `VITE_FIREBASE_EMULATORS=true` in `.env.local` bakes `127.0.0.1` into the
   bundle; it works on the machine that built it and silently breaks sign-in for
   everyone else. `pnpm deploy` now runs `pnpm check:bundle` first and refuses.
+- **An `<img>` that has not loaded prints as a blank box**, and a cached one
+  fires `load` before React can attach a handler — so counting `onLoad`
+  calls waits forever for an event that already happened. The print screen
+  asks the images (`img.complete`) instead, with a timeout so one dead cover
+  cannot block the page.
 - **The old headless Chrome clamps windows to 500px wide** and then crops the
   screenshot, which looks exactly like a layout bug. Use CDP
   `Emulation.setDeviceMetricsOverride` for real device widths.

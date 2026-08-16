@@ -39,6 +39,11 @@ export interface Copy {
   purchasedAt?: string | null;
   /** Present only while the copy is lent out. */
   loan?: Loan | null;
+  /**
+   * Which shelf this disc is on. Absent means the default location — which is
+   * every copy added before locations existed, so nothing needs migrating.
+   */
+  locationId?: string | null;
 }
 
 export interface Movie {

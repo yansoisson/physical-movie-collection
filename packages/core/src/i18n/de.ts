@@ -181,6 +181,41 @@ export const de: Record<MessageKey, string> = {
   'watch.empty': 'Noch nichts eingetragen.',
 
   // --- Adding a movie -----------------------------------------------------
+  'filter.location': 'Ort',
+
+  // --- Orte ------------------------------------------------------------------
+  'settings.locations': 'Orte',
+  'settings.locations.hint':
+    'Wo die Scheiben tatsächlich stehen — damit klar ist, was heute Abend in Reichweite ist.',
+  'settings.locations.empty':
+    'Noch keine Orte. Leg den ersten an, und alles, was du schon besitzt, zählt als dort stehend.',
+  'settings.locations.add': 'Ort hinzufügen',
+  'settings.locations.namePlaceholder': 'Wohnzimmer',
+  'settings.locations.save': 'Hinzufügen',
+  'settings.locations.default': 'Standard',
+  'settings.locations.makeDefault': 'Als Standard festlegen',
+  'settings.locations.defaultHint':
+    'Eine Scheibe ohne eigenen Ort zählt als hier stehend — also alles, was vor dieser Einstellung dazugekommen ist.',
+  'settings.locations.rename': '{name} umbenennen',
+  'settings.locations.remove': '{name} löschen',
+  'settings.locations.added': '{name} hinzugefügt',
+  'settings.locations.removed': '{name} gelöscht',
+  'settings.locations.deleteTitle': '{name} löschen?',
+  'settings.locations.deleteBody':
+    'Die dort stehenden Scheiben werden nicht gelöscht — sie fallen auf den Standardort zurück.',
+  'settings.locations.deleteAction': 'Ort löschen',
+  'copy.location': 'Wo sie steht',
+
+  // --- Drucken ---------------------------------------------------------------
+  'collection.print': 'Drucken oder als PDF sichern',
+  'print.title': 'Sammlung',
+  'print.subtitle': '{count} Filme · {discs} Scheiben',
+  'print.action': 'Drucken',
+  'print.back': 'Zurück',
+  'print.preparing': 'Cover werden geladen…',
+  'print.hint': 'Drucken — oder im Druckdialog „Als PDF sichern“ wählen.',
+  'print.filtered': 'Gefiltert: {summary}',
+  'print.empty': 'Zu den aktuellen Filtern passt nichts.',
   'add.title': 'Film hinzufügen',
   'add.searchPlaceholder': 'Nach einem Titel suchen',
   'add.searchHint': 'Die Ergebnisse kommen von TMDB.',

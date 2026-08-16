@@ -107,4 +107,8 @@ export const COLLECTIONS = {
   movies: 'movies',
   watches: 'watches',
   wishlist: 'wishlist',
+  settings: 'settings',
 } as const;
+
+/** The settings collection holds exactly one document. */
+export const SETTINGS_DOC = 'app';

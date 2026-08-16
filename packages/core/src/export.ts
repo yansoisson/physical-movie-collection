@@ -1,4 +1,5 @@
 import { createId } from './ids';
+import { normalizeSettings, type AppSettings } from './settings';
 import {
   DISC_FORMATS,
   type Copy,
@@ -18,12 +19,19 @@ export interface CollectionExport {
   movies: Movie[];
   watches: Watch[];
   wishlist: WishlistItem[];
+  /**
+   * Optional: an export written before locations existed does not have it.
+   * Without it a copy's `locationId` would point at a name nobody can read
+   * any more, so the names travel with the discs.
+   */
+  settings?: AppSettings;
 }
 
 export interface BuildExportInput {
   movies: Movie[];
   watches: Watch[];
   wishlist: WishlistItem[];
+  settings?: AppSettings;
   appVersion: string;
   now?: Date;
 }
@@ -36,6 +44,7 @@ export function buildExport(input: BuildExportInput): CollectionExport {
     movies: input.movies,
     watches: input.watches,
     wishlist: input.wishlist,
+    ...(input.settings ? { settings: input.settings } : {}),
   };
 }
 
@@ -56,6 +65,8 @@ export interface ParsedImport {
   movies: Movie[];
   watches: Watch[];
   wishlist: WishlistItem[];
+  /** Null when the file predates locations, or carried none. */
+  settings: AppSettings | null;
   /** Entries that were dropped because they were unreadable. */
   skipped: number;
 }
@@ -256,5 +267,10 @@ export function parseExport(input: unknown, now: Date = new Date()): ParsedImpor
     throw new ImportError('it contains no entries');
   }
 
-  return { movies, watches, wishlist, skipped };
+  // Only meaningful if it actually names somewhere; an empty list is the
+  // same as not having been exported at all.
+  const parsedSettings = normalizeSettings(data.settings ?? null);
+  const settings = parsedSettings.locations.length > 0 ? parsedSettings : null;
+
+  return { movies, watches, wishlist, settings, skipped };
 }

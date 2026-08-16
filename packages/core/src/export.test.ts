@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXPORT_SCHEMA, ImportError, buildExport, exportFilename, parseExport } from './export';
+import { DEFAULT_SETTINGS } from './settings';
 import { makeCopy, makeMovie, makeWatch } from './test-fixtures';
 
 const NOW = new Date('2026-08-14T12:00:00.000Z');
@@ -90,5 +91,44 @@ describe('parseExport', () => {
 
   it('refuses an export with nothing in it', () => {
     expect(() => parseExport({ schema: EXPORT_SCHEMA, movies: [] }, NOW)).toThrow(/no entries/);
+  });
+});
+
+describe('locations survive a round trip', () => {
+  // An export with no entries at all is rejected, so give it one.
+  const movies = [makeMovie({ copies: [makeCopy({ locationId: 'cellar' })] })];
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    locations: [{ id: 'cellar', name: 'The box in the cellar' }],
+    defaultLocationId: 'cellar',
+  };
+
+  it('carries the location names out with the discs', () => {
+    // A copy stores an id; without the names travelling too, an import lands
+    // on a shelf where that id means nothing.
+    const file = buildExport({
+      movies,
+      watches: [],
+      wishlist: [],
+      settings,
+      appVersion: '1.0.0',
+    });
+    expect(parseExport(JSON.stringify(file)).settings?.locations).toEqual(settings.locations);
+  });
+
+  it('reports no settings for a file written before locations existed', () => {
+    const file = buildExport({ movies, watches: [], wishlist: [], appVersion: '1.0.0' });
+    expect(parseExport(JSON.stringify(file)).settings).toBeNull();
+  });
+
+  it('treats an empty location list as nothing to restore', () => {
+    const file = buildExport({
+      movies,
+      watches: [],
+      wishlist: [],
+      settings: DEFAULT_SETTINGS,
+      appVersion: '1.0.0',
+    });
+    expect(parseExport(JSON.stringify(file)).settings).toBeNull();
   });
 });

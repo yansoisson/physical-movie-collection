@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { createId, toDateInputValue, type Copy } from '@physical-movies/core';
-import { useI18n } from '../app/context';
+import { createId, effectiveLocationId, toDateInputValue, type Copy } from '@physical-movies/core';
+import { useCollection, useI18n } from '../app/context';
 import { FormatChoice } from './FormatChoice';
 import { Sheet } from './Sheet';
-import { Button, Field, Switch, TextArea, TextInput } from './ui';
+import { Button, Field, Select, Switch, TextArea, TextInput } from './ui';
 import styles from './copySheet.module.css';
 
 const emptyCopy = (): Copy => ({
@@ -36,7 +36,9 @@ export function CopySheet({
   onDelete?: () => void | Promise<void>;
 }) {
   const { t } = useI18n();
+  const { settings } = useCollection();
   const fieldId = useId();
+  const locations = settings.locations;
 
   const [draft, setDraft] = useState<Copy>(() => initial ?? emptyCopy());
   const [lentOut, setLentOut] = useState(Boolean(initial?.loan));
@@ -87,6 +89,22 @@ export function CopySheet({
           onChange={(format) => patch({ format })}
           label={t('format.label')}
         />
+
+        {locations.length > 0 && (
+          <Field label={t('copy.location')} htmlFor={`${fieldId}-where`}>
+            <Select
+              id={`${fieldId}-where`}
+              value={effectiveLocationId(draft, settings) ?? ''}
+              onChange={(event) => patch({ locationId: event.target.value })}
+            >
+              {locations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
 
         <Field label={t('copy.edition')} optional={t('common.optional')} htmlFor={`${fieldId}-ed`}>
           <TextInput

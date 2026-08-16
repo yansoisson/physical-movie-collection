@@ -216,6 +216,8 @@ export const en = {
   'print.action': 'Print',
   'print.back': 'Back',
   'print.preparing': 'Loading the covers…',
+  'print.preparingCount': 'Loading the covers… {loaded} of {total}',
+  'print.printing': 'Preparing the pages…',
   'print.hint': 'Print, or choose "Save as PDF" in the print dialogue.',
   'print.filtered': 'Filtered: {summary}',
   'print.empty': 'Nothing matches the current filters.',

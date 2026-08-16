@@ -32,6 +32,29 @@
   color: var(--ink-faint);
 }
 
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink-muted);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A spinner that cannot be turned off is worse than none. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
 .header {
   margin: var(--s6) 0 var(--s4);
 }
@@ -48,13 +71,20 @@
   color: var(--ink-muted);
 }
 
-.grid {
+/*
+ * On screen the rows dissolve — `display: contents` drops the row box, so
+ * every card becomes a direct child of one responsive grid and a phone gets
+ * two across rather than five postage stamps. On paper the rows come back as
+ * real boxes, which is what makes the pagination work.
+ */
+.sheet {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: var(--s4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+.row {
+  display: contents;
 }
 
 .card {
@@ -110,6 +140,12 @@
 }
 
 .cardTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  /* Two lines, then ellipsis: a row is as tall as its tallest card, so one
+     long title would otherwise push four other films down the page. */
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin-top: var(--s2);
   font-family: var(--font-display);
   font-size: 14px;
@@ -118,8 +154,11 @@
 }
 
 .cardMeta {
+  overflow: hidden;
   font-size: 11px;
   color: var(--ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- On paper -------------------------------------------------------------- */
@@ -162,17 +201,49 @@
   }
 
   .header {
-    margin: 0 0 6mm;
+    margin: 0 0 4mm;
   }
 
-  .grid {
+  .title {
+    font-size: 16px;
+  }
+
+  /*
+   * Sized so four rows fit an A4 page rather than three. The page is a fixed
+   * height, so every millimetre of caption is a millimetre of white space at
+   * the bottom — and at three rows a whole third of each page was blank.
+   */
+  .cardTitle {
+    margin-top: 1.5mm;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  .cardMeta {
+    font-size: 8px;
+  }
+
+  .sheet {
+    display: block;
+  }
+
+  /*
+   * Each row is its own block box, and a block box is the one thing a browser
+   * will reliably keep on one page. A grid item is not: it gets sliced at the
+   * page boundary however loudly `break-inside` asks otherwise, which is what
+   * cut the cards in half.
+   */
+  .row {
+    display: grid;
     /* Five across fits A4 at a size you can still read across a table. */
     grid-template-columns: repeat(5, 1fr);
-    gap: 5mm;
+    gap: 4mm;
+    margin-bottom: 4mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .card {
-    /* Never split a film across two pages. */
     break-inside: avoid;
     page-break-inside: avoid;
   }

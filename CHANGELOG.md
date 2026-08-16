@@ -24,8 +24,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   filters and sort you are looking at. Made for the half hour before people
   come over: put it on the table and everyone reads it at once instead of
   passing a phone around. It waits for every cover to load before offering the
-  print dialogue, and forces the light palette so a shelf printed from dark
-  mode does not come out as pages of black ink.
+  print dialogue — counting them off as they arrive — and forces the light
+  palette so a shelf printed from dark mode does not come out as pages of
+  black ink. Sixty-six films come to four A4 pages, twenty to a page, and no
+  film is ever cut in half by a page break.
 - **The sort now follows you.** Collection and wishlist both keep their sort
   order in the collection itself rather than in the browser tab, so setting it
   once is enough — on the phone and on the laptop. The filters stay per tab,
@@ -53,6 +55,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Films were sliced in half at every page break when printing. The cards were
+  grid items, and a grid item spanning a page boundary gets cut however loudly
+  `break-inside: avoid` asks otherwise; they are laid out a row at a time
+  now, and a row is an ordinary block box, which browsers do keep whole.
+- The print button could be pressed again while the browser was still building
+  the pages, quietly queueing a second dialogue behind the first. It now
+  disables itself with a spinner beside it for as long as the work lasts.
 - The format filters overlapped: "Full HD" returned combo packs too. The three
   are now exclusive — 4K means only 4K, Full HD means only Full HD, and
   4K + Full HD means both.

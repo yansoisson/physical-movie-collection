@@ -213,6 +213,8 @@ export const de: Record<MessageKey, string> = {
   'print.action': 'Drucken',
   'print.back': 'Zurück',
   'print.preparing': 'Cover werden geladen…',
+  'print.preparingCount': 'Cover werden geladen… {loaded} von {total}',
+  'print.printing': 'Seiten werden vorbereitet…',
   'print.hint': 'Drucken — oder im Druckdialog „Als PDF sichern“ wählen.',
   'print.filtered': 'Gefiltert: {summary}',
   'print.empty': 'Zu den aktuellen Filtern passt nichts.',

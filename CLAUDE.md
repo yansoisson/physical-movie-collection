@@ -91,6 +91,11 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   `VITE_FIREBASE_EMULATORS=true` in `.env.local` bakes `127.0.0.1` into the
   bundle; it works on the machine that built it and silently breaks sign-in for
   everyone else. `pnpm deploy` now runs `pnpm check:bundle` first and refuses.
+- **A CSS grid does not paginate.** A grid item that spans a page boundary is
+  sliced in half no matter what `break-inside: avoid` says. Lay printed
+  content out one row at a time — a row is a block box, and browsers honour
+  `break-inside` on those. `display: contents` on the row lets the same
+  markup stay a responsive grid on screen.
 - **An `<img>` that has not loaded prints as a blank box**, and a cached one
   fires `load` before React can attach a handler — so counting `onLoad`
   calls waits forever for an event that already happened. The print screen

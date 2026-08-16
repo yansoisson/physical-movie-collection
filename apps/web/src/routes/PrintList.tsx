@@ -5,11 +5,12 @@ import {
   bestFormat,
   discCount,
   displayTitle,
-  effectiveLocationId,
   filterAndSortMovies,
   genreName,
   locationName,
+  movieLocationIds,
   posterUrl,
+  type AppSettings,
   type Movie,
 } from '@physical-movies/core';
 import { useCollection, useI18n } from '../app/context';
@@ -20,6 +21,24 @@ import styles from './print.module.css';
 
 /** A cover stuck behind a dead connection must not block the whole page. */
 const IMAGE_WAIT_MS = 15_000;
+
+/**
+ * Films per printed row.
+ *
+ * The cards are laid out a row at a time rather than as one long grid,
+ * because a grid is the one layout a browser will not paginate properly: a
+ * grid item spanning a page boundary gets sliced in half instead of being
+ * pushed over, whatever `break-inside` says. A row is an ordinary block box,
+ * and `break-inside: avoid` on a block box is honoured — so the page breaks
+ * between rows and no film is ever cut in two.
+ */
+const PRINT_COLUMNS = 5;
+
+function inRows<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+}
 
 /**
  * The shelf on paper.
@@ -60,7 +79,8 @@ export function PrintList() {
    * counting would then wait forever for an event that has been and gone.
    */
   const [ready, setReady] = useState(false);
-  const gridRef = useRef<HTMLUListElement>(null);
+  const [loaded, setLoaded] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const images = [...(gridRef.current?.querySelectorAll('img') ?? [])];
@@ -82,7 +102,18 @@ export function PrintList() {
     // hostage; print what arrived.
     const cap = new Promise<void>((resolve) => setTimeout(resolve, IMAGE_WAIT_MS));
 
-    void Promise.race([Promise.all(images.map(settle)), cap]).then(() => {
+    void Promise.race([
+      Promise.all(
+        images.map((image) =>
+          settle(image).then(() => {
+            // Counted so the wait can say how far along it is: sixty-odd
+            // covers is long enough that a bare "loading" reads as stuck.
+            if (live) setLoaded((current) => current + 1);
+          }),
+        ),
+      ),
+      cap,
+    ]).then(() => {
       if (live) setReady(true);
     });
 
@@ -90,6 +121,40 @@ export function PrintList() {
       live = false;
     };
   }, [visible]);
+
+  /**
+   * Handing the page to the browser takes a while — it re-lays out several
+   * pages and rasterises every cover — and until the dialogue appears there is
+   * nothing on screen to say so. Pressing the button again in that gap queues
+   * a second dialogue behind the first, which is what made this feel broken.
+   */
+  const [printing, setPrinting] = useState(false);
+
+  useEffect(() => {
+    const done = () => setPrinting(false);
+    window.addEventListener('afterprint', done);
+    return () => window.removeEventListener('afterprint', done);
+  }, []);
+
+  const print = () => {
+    if (printing || !ready) return;
+    setPrinting(true);
+    // Two frames, so the spinner is actually painted before print() takes the
+    // main thread for itself.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          window.print();
+        } finally {
+          // Most browsers return here once the dialogue closes; 'afterprint'
+          // covers the ones that do not.
+          setPrinting(false);
+        }
+      });
+    });
+  };
+
+  const imageCount = visible.filter((movie) => movie.posterPath !== null).length;
 
   const totalDiscs = visible.reduce((sum, movie) => sum + discCount(movie), 0);
 
@@ -119,10 +184,19 @@ export function PrintList() {
   return (
     <div className={styles.page}>
       <div className={styles.controls}>
-        <Button onClick={() => void navigate('/')}>{t('print.back')}</Button>
-        <span className={styles.status}>{ready ? t('print.hint') : t('print.preparing')}</span>
-        <Button variant="primary" disabled={!ready} onClick={() => window.print()}>
-          {t('print.action')}
+        <Button onClick={() => void navigate('/')} disabled={printing}>
+          {t('print.back')}
+        </Button>
+        <span className={styles.status}>
+          {printing
+            ? t('print.printing')
+            : ready
+              ? t('print.hint')
+              : t('print.preparingCount', { loaded, total: imageCount })}
+        </span>
+        {(!ready || printing) && <span className={styles.spinner} aria-hidden="true" />}
+        <Button variant="primary" disabled={!ready || printing} onClick={print}>
+          {printing ? t('print.printing') : t('print.action')}
         </Button>
       </div>
 
@@ -137,26 +211,44 @@ export function PrintList() {
       {visible.length === 0 ? (
         <p className={styles.meta}>{t('print.empty')}</p>
       ) : (
-        <ul className={styles.grid} ref={gridRef}>
-          {visible.map((movie) => (
-            <PrintCard
-              key={movie.id}
-              movie={movie}
-              locale={locale}
-              where={locationName(
-                movie.copies[0] ? effectiveLocationId(movie.copies[0], settings) : null,
-                settings,
-              )}
-              formatLabel={(() => {
-                const format = bestFormat(movie);
-                return format ? formatLabels.short(format) : null;
-              })()}
-            />
+        <div className={styles.sheet} ref={gridRef}>
+          {inRows(visible, PRINT_COLUMNS).map((row) => (
+            <div className={styles.row} key={row[0]?.id}>
+              {row.map((movie) => (
+                <PrintCard
+                  key={movie.id}
+                  movie={movie}
+                  locale={locale}
+                  where={exceptionalLocation(movie, settings)}
+                  formatLabel={(() => {
+                    const format = bestFormat(movie);
+                    return format ? formatLabels.short(format) : null;
+                  })()}
+                />
+              ))}
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
+}
+
+/**
+ * Where this film is, but only when that is worth saying.
+ *
+ * Nearly everything is at the default location, so printing its name on all
+ * sixty-odd cards is noise that costs a line of caption on every one. What is
+ * worth knowing is the exception: the discs that are somewhere else.
+ */
+function exceptionalLocation(movie: Movie, settings: AppSettings): string | null {
+  const ids = movieLocationIds(movie, settings);
+  const elsewhere = ids.filter((id) => id !== settings.defaultLocationId);
+  if (elsewhere.length === 0) return null;
+  return elsewhere
+    .map((id) => locationName(id, settings))
+    .filter((name): name is string => name !== null)
+    .join(', ');
 }
 
 function PrintCard({
@@ -174,7 +266,7 @@ function PrintCard({
   const format = bestFormat(movie);
 
   return (
-    <li className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.art}>
         <span className={styles.spine} data-format={format ?? undefined} aria-hidden="true" />
         {poster ? (
@@ -193,6 +285,6 @@ function PrintCard({
       <p className={styles.cardMeta}>
         {[movie.year, formatLabel, where].filter(Boolean).join(' · ')}
       </p>
-    </li>
+    </article>
   );
 }

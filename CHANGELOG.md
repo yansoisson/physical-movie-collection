@@ -61,7 +61,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   now, and a row is an ordinary block box, which browsers do keep whole.
 - The print button could be pressed again while the browser was still building
   the pages, quietly queueing a second dialogue behind the first. It now
-  disables itself with a spinner beside it for as long as the work lasts.
+  disables itself with a spinner beside it until the browser says it has
+  finished — not until `window.print()` returns, which it does immediately,
+  ten seconds or more before Safari puts the sheet on screen. Both signals are
+  listened for, since Safari has long been unreliable about `afterprint` and
+  the print media query is the workaround that works there.
+- Covers are decoded before the print button opens rather than during
+  printing, which moves part of that wait into the one that has a spinner and
+  a count on it.
 - The format filters overlapped: "Full HD" returned combo packs too. The three
   are now exclusive — 4K means only 4K, Full HD means only Full HD, and
   4K + Full HD means both.

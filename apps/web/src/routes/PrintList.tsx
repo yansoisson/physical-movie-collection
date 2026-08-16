@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DISC_FORMATS,
@@ -21,6 +21,14 @@ import styles from './print.module.css';
 
 /** A cover stuck behind a dead connection must not block the whole page. */
 const IMAGE_WAIT_MS = 15_000;
+
+/**
+ * How long to leave the button held if the browser never says it finished.
+ * Generous on purpose: somebody picking a printer, or a save location for a
+ * PDF, can easily take a minute, and re-enabling underneath them would invite
+ * exactly the double press this is here to stop.
+ */
+const PRINT_GIVE_UP_MS = 120_000;
 
 /**
  * Films per printed row.
@@ -90,13 +98,23 @@ export function PrintList() {
     }
 
     let live = true;
-    const settle = (image: HTMLImageElement) =>
+    const arrived = (image: HTMLImageElement) =>
       image.complete
         ? Promise.resolve()
         : new Promise<void>((resolve) => {
             image.addEventListener('load', () => resolve(), { once: true });
             image.addEventListener('error', () => resolve(), { once: true });
           });
+
+    /**
+     * Loaded is not the same as ready to draw. Whatever is still undecoded
+     * when printing starts gets decoded *during* it, which is a good part of
+     * why handing over the pages took so long — so the decoding is pulled
+     * forward into this wait, where there is a spinner and a count to explain
+     * it. A cover that will not decode is simply one that will not print.
+     */
+    const settle = (image: HTMLImageElement) =>
+      arrived(image).then(() => image.decode().catch(() => undefined));
 
     // One cover stuck behind a dead connection should not hold the page
     // hostage; print what arrived.
@@ -123,32 +141,67 @@ export function PrintList() {
   }, [visible]);
 
   /**
-   * Handing the page to the browser takes a while — it re-lays out several
-   * pages and rasterises every cover — and until the dialogue appears there is
-   * nothing on screen to say so. Pressing the button again in that gap queues
-   * a second dialogue behind the first, which is what made this feel broken.
+   * Handing the page to the browser takes a while — it re-lays out four pages
+   * and rasterises every cover, ten seconds and more for a full shelf — and
+   * until the dialogue appears there is nothing on screen to say so. Pressing
+   * the button again in that gap queues a second dialogue behind the first.
+   *
+   * What must not end the wait is `window.print()` returning. It hands the job
+   * over and comes back at once — Safari took another ten seconds to put the
+   * sheet on screen — so treating that return as "done" freed the button half
+   * a second in, which is precisely the thing this was meant to prevent.
+   *
+   * Two signals say it is really over, because neither is enough on its own:
+   * the `afterprint` event, and the print media query ceasing to match. Safari
+   * has been unreliable about `afterprint` for years, and the media query is
+   * the workaround that has always worked there.
    */
   const [printing, setPrinting] = useState(false);
+  const escapeHatch = useRef(0);
+
+  const stopPrinting = useCallback(() => {
+    window.clearTimeout(escapeHatch.current);
+    escapeHatch.current = 0;
+    setPrinting(false);
+  }, []);
 
   useEffect(() => {
-    const done = () => setPrinting(false);
-    window.addEventListener('afterprint', done);
-    return () => window.removeEventListener('afterprint', done);
-  }, []);
+    window.addEventListener('afterprint', stopPrinting);
+
+    const printMedia = window.matchMedia('print');
+    // Matching means the pages are being rendered; ceasing to match means the
+    // browser has finished with them one way or the other.
+    const onMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) stopPrinting();
+    };
+    printMedia.addEventListener('change', onMediaChange);
+
+    return () => {
+      window.removeEventListener('afterprint', stopPrinting);
+      printMedia.removeEventListener('change', onMediaChange);
+      window.clearTimeout(escapeHatch.current);
+    };
+  }, [stopPrinting]);
 
   const print = () => {
     if (printing || !ready) return;
     setPrinting(true);
-    // Two frames, so the spinner is actually painted before print() takes the
-    // main thread for itself.
+
+    // If 'afterprint' never arrives — a browser that does not fire it, a
+    // dialogue dismissed in a way that does not count — the button must not
+    // stay dead. Long enough not to fire while somebody is genuinely still
+    // choosing a printer.
+    escapeHatch.current = window.setTimeout(stopPrinting, PRINT_GIVE_UP_MS);
+
+    // Two frames, so the spinner is painted before print() takes the main
+    // thread for itself.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         try {
           window.print();
-        } finally {
-          // Most browsers return here once the dialogue closes; 'afterprint'
-          // covers the ones that do not.
-          setPrinting(false);
+        } catch {
+          // Refused outright — nothing is coming, so release the button now.
+          stopPrinting();
         }
       });
     });
@@ -275,7 +328,8 @@ function PrintCard({
             alt=""
             /* Never lazy: an image that has not loaded prints as a blank box. */
             loading="eager"
-            decoding="sync"
+            /* Decoding is awaited explicitly above, off the main thread. */
+            decoding="async"
           />
         ) : (
           <span className={styles.noArt}>{displayTitle(movie, locale)}</span>

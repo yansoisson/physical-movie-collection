@@ -91,6 +91,12 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
   `VITE_FIREBASE_EMULATORS=true` in `.env.local` bakes `127.0.0.1` into the
   bundle; it works on the machine that built it and silently breaks sign-in for
   everyone else. `pnpm deploy` now runs `pnpm check:bundle` first and refuses.
+- **`window.print()` returning does not mean printing happened.** It hands
+  the job over and comes back at once, well before the dialogue appears —
+  measured at ten seconds in Safari. Drive any "printing…" state from the
+  `afterprint` event _and_ a `matchMedia('print')` change, because Safari
+  has long been unreliable about the former, plus a long timeout so the UI
+  cannot get stuck if neither arrives.
 - **A CSS grid does not paginate.** A grid item that spans a page boundary is
   sliced in half no matter what `break-inside: avoid` says. Lay printed
   content out one row at a time — a row is a block box, and browsers honour

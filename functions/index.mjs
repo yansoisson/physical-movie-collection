@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { initializeFirestore } from 'firebase-admin/firestore';
+import { getFirestore } from 'firebase-admin/firestore';
 import { onRequest } from 'firebase-functions/v2/https';
 import { ZodError } from 'zod';
 import owner from './owner.json' with { type: 'json' };
@@ -8,7 +8,7 @@ import { authenticate, session, guestApi, adminApi, allRequests } from './access
 import { collectionApi } from './collection.mjs';
 import { Problem, check } from './history.mjs';
 
-const db = initializeFirestore(initializeApp(), { preferRest: true });
+const db = getFirestore(initializeApp());
 
 export const shelf = onRequest(
   {
@@ -17,7 +17,7 @@ export const shelf = onRequest(
     minInstances: 1,
     maxInstances: 3,
     memory: '256MiB',
-    cpu: 'gcf_gen1',
+    cpu: 0.5,
     concurrency: 1,
     timeoutSeconds: 60,
     invoker: 'public',

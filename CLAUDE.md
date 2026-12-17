@@ -6,7 +6,7 @@ cost time once.
 ## What this is
 
 A self-hosted tracker for a physical Blu-ray and 4K UHD collection. pnpm
-monorepo, Firebase Blaze and one warm HTTPS Function. Live at
+monorepo, Firebase Blaze and one HTTPS Function with minInstances set to zero. Cloud Scheduler and Cloud Tasks send warm-up requests. Live at
 https://physical-movies.web.app and, once DNS is set up, at
 movies.yansoisson.com.
 

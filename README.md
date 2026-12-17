@@ -156,7 +156,8 @@ pnpm test:rules && pnpm test:api    # in another
 - The app needs a connection. Private live views use an in-memory cache.
 - Settings → Export creates a portable file of movies, watches, active wishlist
   items and settings. Import merges by ID. The private backup also includes trash.
-- One warm server instance is reserved in Europe. This incurs idle costs.
+- The European HTTPS function scales to zero. A [cloud timer](docs/SETUP.md#keeping-the-function-warm)
+  makes five short calls per hour to reduce cold starts, with no reserved instance.
 
 ## License
 

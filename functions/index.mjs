@@ -7,14 +7,16 @@ import owner from './owner.json' with { type: 'json' };
 import { authenticate, session, guestApi, adminApi, allRequests } from './access.mjs';
 import { collectionApi } from './collection.mjs';
 import { Problem, check } from './history.mjs';
+import { warmup } from './warmup.mjs';
 
-const db = getFirestore(initializeApp());
+const app = initializeApp();
+const db = getFirestore(app);
 
 export const shelf = onRequest(
   {
     region: 'europe-west1',
     serviceAccount: 'movies-shelf@physical-movies.iam.gserviceaccount.com',
-    minInstances: 1,
+    minInstances: 0,
     maxInstances: 3,
     memory: '256MiB',
     cpu: 0.5,
@@ -27,6 +29,14 @@ export const shelf = onRequest(
     res.set('X-Content-Type-Options', 'nosniff');
     try {
       const token = /^Bearer ([\w.-]+)$/.exec(req.get('Authorization') ?? '')?.[1];
+      if (
+        req.method === 'POST' &&
+        (req.path === '/internal/hourly' || req.path === '/internal/warm')
+      ) {
+        await warmup(app, db, req.path, token);
+        res.status(204).end();
+        return;
+      }
       const actor = await authenticate(db, getAuth(), owner.uid, token);
       const verb = req.method;
       const match = /^\/api\/([A-Za-z0-9_/-]+)$/.exec(req.path);

@@ -57,6 +57,11 @@ function client(token) {
   };
 }
 try {
+  for (const path of ['hourly', 'warm']) {
+    const timer = await fetch(new URL('../internal/' + path, host), { method: 'POST' });
+    assert.equal(timer.status, 401);
+    checks++;
+  }
   const head = db.doc('journal/head');
   if (!(await head.get()).exists)
     await head.create({ seq: 0, start: FieldValue.serverTimestamp() });

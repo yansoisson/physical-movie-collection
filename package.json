@@ -19,7 +19,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && node --test functions/warmup.test.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "claim": "node scripts/claim.mjs",
     "deploy": "pnpm build && pnpm check:bundle && firebase deploy",

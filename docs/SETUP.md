@@ -1,8 +1,8 @@
 # Self-hosting
 
 The project uses Firebase Blaze with a second-generation HTTPS function.
-The configured minimum of one instance incurs idle charges. See the
-[Firebase runtime guide](https://firebase.google.com/docs/functions/manage-functions#keep_a_minimum_number_of_instances_warm).
+It can scale to zero. The [optional timer](#keeping-the-function-warm) keeps the
+service responsive when nobody has the app open.
 
 ## 1. Prerequisites
 
@@ -126,3 +126,60 @@ a local journal and synthetic users. Never point automated tests at real data.
 For a local browser session run
 `VITE_FIREBASE_PROJECT_ID=demo-movies VITE_FIREBASE_EMULATORS=true pnpm dev`
 using a configured checkout. Keep development servers on trusted networks.
+
+## Keeping the function warm
+
+The `shelf` function runs with `minInstances: 0`. A predeploy test checks this
+setting. The clock runs in Google Cloud, independently of any browser or laptop.
+One Cloud Scheduler job calls `/internal/hourly` at the start of every UTC hour.
+That request also schedules four Cloud Tasks for minutes 12, 24, 36 and 48.
+Each task receives an independent random offset of up to 60 seconds in either
+direction. Normal gaps are 10–14 minutes. The next hour starts a new batch
+even if a previous delivery failed. Retries reuse one task ID per time slot.
+
+Google can [recycle an idle instance](https://cloud.google.com/run/docs/about-instance-autoscaling)
+at any time. This reduces cold starts without guaranteeing a particular latency.
+Only the dedicated Google service account can call the timer routes, with a
+separate OIDC audience for each URL. Each new process primes the database
+client by reading the journal counter once on its first timer request. The
+timer never loads movies, edits records or creates a new collection version.
+
+A 30-day month with normal delivery uses one [Cloud Scheduler job](https://cloud.google.com/scheduler/pricing),
+3,600 function calls and 5,760 [Cloud Tasks operations](https://cloud.google.com/tasks/pricing)
+including creation and delivery. Compute, retries and logging count towards
+their respective quotas. Free allowances are shared across the billing account.
+
+### One-time provisioning
+
+The production project already has these resources. For a fresh project deploy
+the function first. Adjust project, region and runtime identity to match your
+deployment. Keep the UTC schedule aligned to minute zero as used in
+`functions/warmup.mjs`.
+
+```bash
+project=physical-movies
+region=europe-west1
+runtime="serviceAccount:movies-shelf@$project.iam.gserviceaccount.com"
+timer="shelf-timer@$project.iam.gserviceaccount.com"
+url="https://$region-$project.cloudfunctions.net/shelf/internal/hourly"
+
+gcloud services enable cloudscheduler.googleapis.com cloudtasks.googleapis.com --project "$project"
+gcloud iam service-accounts create shelf-timer --project "$project" --display-name="Movies timer identity"
+gcloud tasks queues create shelf-warm --project "$project" --location "$region" \
+  --max-attempts 3 --max-concurrent-dispatches 1 --max-dispatches-per-second 1 \
+  --min-backoff 15s --max-backoff 45s
+gcloud tasks queues add-iam-policy-binding shelf-warm --project "$project" --location "$region" \
+  --member="$runtime" --role=roles/cloudtasks.enqueuer
+gcloud iam service-accounts add-iam-policy-binding "$timer" --project "$project" \
+  --member="$runtime" --role=roles/iam.serviceAccountUser
+gcloud scheduler jobs create http shelf-hourly --location "$region" --project "$project" \
+  --schedule="0 * * * *" --time-zone=Etc/UTC --uri="$url" --http-method=POST \
+  --oidc-service-account-email="$timer" --oidc-token-audience="$url" \
+  --attempt-deadline=45s --max-retry-attempts=3 --min-backoff=15s --max-backoff=60s
+gcloud scheduler jobs run shelf-hourly --location "$region" --project "$project"
+```
+
+To stop future batches, pause the `shelf-hourly` job. Previously queued tasks
+finish within the hour under normal conditions. Use the job's last execution
+status, the `shelf-warm` queue and HTTP 204 entries for the internal routes in
+Cloud Run logs to check delivery. Normal deployments keep this timer in place.

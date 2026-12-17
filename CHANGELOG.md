@@ -14,7 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   feed of active borrowing requests.
 - Transactional version history for the app, program keys and MCP. Restore by
   revision or time with a preview and stale-version protection.
-- A warm Firebase Function in Europe, verified local backups and emulator tests.
+- An HTTPS Function in Europe with zero minimum instances and randomized warm-up
+  requests every 10–14 minutes, verified local backups and emulator tests.
 
 ### Deployment
 

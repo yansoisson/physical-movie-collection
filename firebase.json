@@ -90,6 +90,7 @@
   },
   "functions": {
     "source": "functions",
+    "predeploy": ["node --test functions/warmup.test.mjs"],
     "runtime": "nodejs22",
     "ignore": ["node_modules", ".git", "*.log", "*.test.mjs", ".env*"]
   }

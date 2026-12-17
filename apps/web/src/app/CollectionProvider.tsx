@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useRef, type ReactNode } from 'react';
 import { collection, doc, onSnapshot, type FirestoreError } from 'firebase/firestore';
 import {
   expiredFromTrash,
@@ -6,7 +6,6 @@ import {
   normalizeSettings,
   normalizeWishlistItem,
   type Movie,
-  type ParsedImport,
   type Watch,
   type WishlistItem,
 } from '@physical-movies/core';
@@ -47,7 +46,6 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     const db = getDb();
 
     const onError = (error: FirestoreError) => {
-      // The expected outcome for an account that is not on the allowlist.
       setFailure(error.code === 'permission-denied' ? 'denied' : 'error');
       if (error.code !== 'permission-denied') {
         console.error('Firestore subscription failed', error);
@@ -103,12 +101,16 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     };
   }, [data.wishlist]);
 
-  // No server to run a scheduled job on, so the purge rides along with a load.
+  // The server checks retention again before purging any entry.
+  // A restore can bring back older trash. Leave it intact for this session.
+  const checkedTrash = useRef(false);
   const expiredKey = wishlist.expired.join(',');
   useEffect(() => {
+    if (status !== 'ready' || checkedTrash.current) return;
+    checkedTrash.current = true;
     if (!expiredKey) return;
     void repository.purgeExpiredWishlistItems(expiredKey.split(','));
-  }, [expiredKey]);
+  }, [expiredKey, status]);
 
   const indexes = useMemo(() => {
     const movieById = new Map(data.movies.map((movie) => [movie.id, movie]));
@@ -146,10 +148,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       setCopies: (movie: Movie, copies: Movie['copies']) => repository.setCopies(movie.id, copies),
 
       logWatch: repository.logWatch,
-      updateWatch: (watch: Watch, patch: Partial<Watch>) =>
-        repository.updateWatch(watch, patch, indexes.watchesByMovie.get(watch.movieId) ?? [watch]),
-      deleteWatch: (watch: Watch) =>
-        repository.deleteWatch(watch, indexes.watchesByMovie.get(watch.movieId) ?? [watch]),
+      updateWatch: repository.updateWatch,
+      deleteWatch: repository.deleteWatch,
 
       addWishlistItem: repository.addWishlistItem,
       updateWishlistItem: repository.updateWishlistItem,
@@ -158,19 +158,7 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       deleteWishlistItem: repository.deleteWishlistItem,
       moveWishlistItemToCollection: repository.moveWishlistItemToCollection,
 
-      importCollection: async (parsed: ParsedImport) => {
-        const summary = await repository.importCollection(
-          parsed,
-          new Set(data.movies.map((movie) => movie.id)),
-        );
-        // Restore the location names only onto a shelf that has none of its
-        // own — an import merges, and silently renaming somebody's shelves
-        // would be a strange thing for "import" to do.
-        if (parsed.settings && settings.locations.length === 0) {
-          await repository.saveSettings({ ...settings, ...parsed.settings });
-        }
-        return summary;
-      },
+      importCollection: repository.importCollection,
     }),
     [status, data.movies, data.watches, wishlist, indexes, settings],
   );

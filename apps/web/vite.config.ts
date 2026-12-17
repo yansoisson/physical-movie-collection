@@ -1,12 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const pkg = JSON.parse(
   readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
 ) as { version: string };
 
+const env = loadEnv('development', fileURLToPath(new URL('../../', import.meta.url)));
+const local = env.VITE_FIREBASE_EMULATORS === 'true';
+const project = env.VITE_FIREBASE_PROJECT_ID;
 export default defineConfig({
   plugins: [react()],
   // The repo root holds .env.local so one file configures the whole monorepo.
@@ -34,6 +37,13 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: {
+      '/api': {
+        target: local ? 'http://127.0.0.1:5001' : 'https://' + project + '.web.app',
+        changeOrigin: true,
+        rewrite: (path) => (local ? '/' + project + '/europe-west1/shelf' + path : path),
+      },
+    },
     port: 5173,
     host: true,
   },

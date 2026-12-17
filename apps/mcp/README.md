@@ -24,8 +24,7 @@ automatically when you open this project.
 The server writes to Firestore from outside a browser, so it uses the Firebase
 Admin SDK and a service-account key.
 
-> **This key bypasses `firestore.rules` completely.** The owner allowlist does
-> not apply to it. Treat it like a password: it is git-ignored, and it should
+> **This key bypasses `firestore.rules` completely.** It has administrative access. Treat it like a password: it is git-ignored, and it should
 > never be committed, pasted into a chat, or copied onto a shared machine.
 
 Firebase console → **Project settings → Service accounts → Generate new private
@@ -43,7 +42,9 @@ Or point `PHYSICAL_MOVIES_SERVICE_ACCOUNT` at it, or use
 Read from the repo's `.env.local`, the same file the web app uses:
 
 - `VITE_FIREBASE_PROJECT_ID` — which project to write to
-- `VITE_TMDB_READ_TOKEN` — optional; without it, films can only be added by hand
+- `TMDB_READ_TOKEN` (legacy `VITE_TMDB_READ_TOKEN` also works) — optional; without it, films can only be added by hand
+
+Run the [journal setup](../../docs/SETUP.md) before importing. Restart older processes after upgrading. All three write operations use the same journal as the HTTP API.
 
 ## Using it
 

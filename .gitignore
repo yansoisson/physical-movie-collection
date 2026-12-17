@@ -40,3 +40,6 @@ service-account.json
 # are personal and never committed.
 bills/*
 !bills/.gitkeep
+
+# Local private Firestore snapshots
+/backups/

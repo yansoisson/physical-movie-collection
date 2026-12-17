@@ -8,6 +8,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Invite-only Google guest access, a limited catalogue and private watchlists.
+  Guests can ask to borrow films without revealing availability or other requests.
+- Owner program keys for the [collection API](docs/API.md), including a read-only
+  feed of active borrowing requests.
+- Transactional version history for the app, program keys and MCP. Restore by
+  revision or time with a preview and stale-version protection.
+- A warm Firebase Function in Europe, verified local backups and emulator tests.
+
+### Deployment
+
+- Blaze and the [journal initialization](docs/SETUP.md) are required. The client
+  SDK now has read-only access for one verified owner. Restart old MCP processes
+  and reload existing tabs after deployment.
+
+### Earlier additions
+
 - **MCP server** (`apps/mcp`) for adding discs from outside the app — the case
   it exists for is photographing a till receipt and having every film on it
   land in the collection. Looks each line up on TMDB, adds a copy to a film

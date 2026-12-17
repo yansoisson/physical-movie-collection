@@ -9,6 +9,8 @@
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
@@ -16,6 +18,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 // from the repo root and `node smoke-test.mjs` from here both work.
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
+process.env.PHYSICAL_MOVIES_PROJECT_ID = 'demo-movies';
+const db = getFirestore(initializeApp({ projectId: 'demo-movies' }));
+const head = db.doc('journal/head');
+if (!(await head.get()).exists) await head.create({ seq: 0, start: FieldValue.serverTimestamp() });
+await db.terminate();
 const transport = new StdioClientTransport({
   command: join(HERE, 'node_modules', '.bin', 'tsx'),
   args: [join(HERE, 'src', 'index.ts')],

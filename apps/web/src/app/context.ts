@@ -93,10 +93,6 @@ export const useAuth = () => required(use(AuthContext), 'useAuth');
 
 // --- Collection data ---------------------------------------------------------
 
-/**
- * `denied` is the normal state for an account that is not on the allowlist —
- * the app is locked, not broken.
- */
 export type CollectionStatus = 'loading' | 'ready' | 'denied' | 'error';
 
 export interface NewMovieInput {

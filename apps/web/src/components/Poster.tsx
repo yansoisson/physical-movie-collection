@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   bestFormat,
@@ -37,7 +38,8 @@ export function PosterImage({
 }) {
   const url = posterUrl(posterPath, size);
 
-  if (!url) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!url || failed === url) {
     return (
       <div className={styles.fallback}>
         <span className={styles.fallbackTitle}>{title}</span>
@@ -49,6 +51,7 @@ export function PosterImage({
     <img
       className={styles.image}
       src={url}
+      onError={() => setFailed(url)}
       alt=""
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

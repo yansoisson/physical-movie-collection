@@ -1,13 +1,15 @@
 # Self-hosting
 
-Start to finish, on the Firebase free plan. Around fifteen minutes.
+The project uses Firebase Blaze with a second-generation HTTPS function.
+The configured minimum of one instance incurs idle charges. See the
+[Firebase runtime guide](https://firebase.google.com/docs/functions/manage-functions#keep_a_minimum_number_of_instances_warm).
 
 ## 1. Prerequisites
 
 ```bash
 node --version       # 22.12 or newer
 pnpm --version       # 10 or newer
-firebase --version   # 14 or newer
+firebase --version   # tested with 15.32.0
 ```
 
 If you use `nvm`, `nvm use` picks up the version in `.nvmrc`.
@@ -44,7 +46,8 @@ firebase apps:create web "Physical Movies"
 ## 4. Configure this checkout
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+npm ci --prefix functions
 firebase use --add        # pick your project, name the alias "default"
 
 cp .env.example .env.local
@@ -62,8 +65,7 @@ Copy the values from that output into `.env.local`:
 | `messagingSenderId` | `VITE_FIREBASE_MESSAGING_SENDER_ID` |
 | `appId`             | `VITE_FIREBASE_APP_ID`              |
 
-None of these are secrets. They identify your project; they do not grant access
-to it. `firestore.rules` is what grants access.
+The web configuration identifies your project. The Function and Firestore rules check access.
 
 ## 5. Add a TMDB key (optional but recommended)
 
@@ -73,105 +75,54 @@ statistics are built from.
 
 1. Create a free account at [themoviedb.org](https://www.themoviedb.org).
 2. **Settings → API → Create → Developer**, fill in the form.
-3. Copy the **API Read Access Token** — the long string starting `eyJ`, not the
-   short v3 key — into `VITE_TMDB_READ_TOKEN` in `.env.local`.
+3. Set `TMDB_READ_TOKEN` in `functions/.env.<project-id>` for the owner and
+   in `.env.local` for MCP. Keep both out of Git. The owner receives the
+   read-only token after signing in. The guest bundle needs no TMDB credentials.
 
-The token ships inside the built app. That is expected: it is read-only against
-a public catalogue, and TMDB issues it for exactly this kind of use.
+## 6. Configure a new instance
 
-## 6. Lock the database down
+This repository is configured for an existing private shelf. On a new project,
+set the region in `firebase.json` and `functions/index.mjs`, and replace the
+runtime service account email. The account needs Firestore access
+(`roles/datastore.user`) and permission to verify Firebase Auth users
+(`roles/firebaseauth.viewer`). Use the project's own account.
 
-Do this before you put anything in it.
+Sign in once with Google, then copy your UID from Firebase Authentication.
+For a new instance you can first deploy Hosting alone to complete that sign-in.
+Set the single UID in both rules and Functions with
+`pnpm claim <uid> --replace`. This edits local files. Check `pnpm claim --list`
+before deploying. Use the invitation UI for guests.
+
+For the administrative scripts put the project's private Admin SDK credential
+at `apps/mcp/service-account.json` as described in the [MCP guide](../apps/mcp/README.md).
+Keep this file private. It bypasses the rules.
+
+## 7. Activate versioning
+
+For an existing shelf first run `pnpm backup`. The output is a private JSON
+snapshot in the ignored `backups/` directory, verified against one consistent
+read of movies, watches, wishlist and settings. Secure this file as personal data.
 
 ```bash
+pnpm deploy:functions
 pnpm deploy:rules
+node scripts/start-history.mjs
+pnpm deploy:hosting
 ```
 
-Your instance now has an empty allowlist, which means it is closed to everyone,
-including you.
+The initialization script only creates the missing starting point. Existing
+collection data stays in place. Old web clients can no longer write directly
+once the rules are live. Reload open tabs and restart old MCP processes.
+For later releases use `pnpm deploy`. For a custom domain, add it to both
+Hosting and Authentication → Settings → Authorized domains.
 
-## 7. Claim it
+## Local emulators
 
-```bash
-pnpm dev
-```
+Use Java 21 and the Node version from `.nvmrc`. Run `pnpm emulators` in one
+terminal and `pnpm test:rules && pnpm test:api` in another. The tests use
+`demo-movies` with local Auth, Firestore and Functions. The API tests initialize
+a local journal and synthetic users. Never point automated tests at real data.
 
-Open http://localhost:5173 and sign in with Google. You will land on a locked
-screen showing your user ID. Copy it, and in another terminal:
-
-```bash
-pnpm claim <your-user-id>
-```
-
-That adds you to the allowlist in `firestore.rules` and deploys them. Reload the
-page — you are in.
-
-## 8. Deploy
-
-```bash
-pnpm deploy
-```
-
-Your app is live at `https://<project-id>.web.app`. Add it to your phone's home
-screen and it behaves like an app.
-
-### A custom domain
-
-**Hosting → Add custom domain**, then follow the DNS records it gives you.
-
-Then — and this is the step that catches people — add the same domain under
-**Authentication → Settings → Authorized domains**. Firebase Hosting and
-Firebase Auth keep separate lists, and until the domain is on the second one,
-signing in from it fails with `auth/unauthorized-domain`.
-
-## Managing access later
-
-```bash
-pnpm claim --list                # who has access
-pnpm claim <user-id>             # add someone (a second device, a partner)
-pnpm claim --remove <user-id>    # revoke
-```
-
-Everyone on the list shares one shelf — this is a household app, not a
-multi-tenant one. Each person who wants their _own_ collection deploys their
-own copy.
-
-## Local development against the emulators
-
-Nothing you do here touches your real data.
-
-```bash
-pnpm emulators          # terminal 1
-```
-
-Set `VITE_FIREBASE_EMULATORS=true` in `.env.local`, then:
-
-```bash
-pnpm dev                # terminal 2
-```
-
-The emulator has its own allowlist state, so claim it there too. Run
-`pnpm test:rules` to check the rules behave.
-
-Remember to unset `VITE_FIREBASE_EMULATORS` before building for production.
-
-## Troubleshooting
-
-**The locked screen never goes away after claiming.**
-Check `pnpm claim --list` shows your id, confirm the deploy succeeded, and hard
-reload. The rules take a few seconds to propagate.
-
-**`auth/unauthorized-domain` on sign-in.**
-Add the domain under **Authentication → Settings → Authorized domains**.
-`localhost` and `<project>.web.app` are there by default.
-
-**Sign-in pop-up closes immediately.**
-Some mobile browsers block pop-ups. Allow them for the site and retry.
-
-**Search finds nothing.**
-Either `VITE_TMDB_READ_TOKEN` is missing, or the v3 key was pasted instead of
-the read access token. The Add screen says which.
-
-**`Missing or insufficient permissions` in the console.**
-Expected before the instance is claimed — the app shows the locked screen for
-exactly this.
+For a local browser session run
+`VITE_FIREBASE_PROJECT_ID=demo-movies VITE_FIREBASE_EMULATORS=true pnpm dev`
+using a configured checkout. Keep development servers on trusted networks.

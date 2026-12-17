@@ -118,6 +118,7 @@ function parseCopy(raw: unknown): Copy | null {
     edition: str(raw.edition),
     notes: str(raw.notes),
     purchasedAt: str(raw.purchasedAt),
+    ...(raw.locationId !== undefined ? { locationId: str(raw.locationId) } : {}),
     loan,
   };
 }

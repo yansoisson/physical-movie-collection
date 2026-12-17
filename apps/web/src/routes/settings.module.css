@@ -143,3 +143,25 @@
   gap: var(--s3);
   margin-top: var(--s3);
 }
+
+.secret {
+  display: block;
+  padding: var(--s3);
+  background: var(--bg-sunken);
+  border-radius: var(--r-sm);
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  user-select: all;
+}
+.group,
+.group > * {
+  min-width: 0;
+}
+.group {
+  grid-template-columns: minmax(0, 1fr);
+}
+.group select,
+.group input {
+  max-width: 100%;
+  min-width: 0;
+}

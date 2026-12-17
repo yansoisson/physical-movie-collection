@@ -1,4 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { api } from './data/api';
+import { Guest } from './routes/Guest';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './app/AuthProvider';
 import { CollectionProvider } from './app/CollectionProvider';
 import { I18nProvider } from './app/I18nProvider';
@@ -20,24 +23,59 @@ import { PrintList } from './routes/PrintList';
 import { Settings } from './routes/Settings';
 import { Wishlist } from './routes/Wishlist';
 
-/**
- * Gate order: configured → signed in → on the allowlist → the app.
- *
- * Whether an account is allowed is not something the client can ask; it is
- * discovered by trying to read and being refused, which is exactly what the
- * security rules decide.
- */
 function Gate() {
   const { t } = useI18n();
   const { status, user } = useAuth();
-
+  const { hash } = useLocation();
+  const invite = new URLSearchParams(hash.slice(1)).get('invite') ?? '';
   if (status === 'loading') return <Loading label={t('common.loading')} />;
-  if (status === 'signed-out' || !user) return <SignIn />;
+  if (!user) return <SignIn invited={!!invite} />;
+  return <Access key={user.uid + ':' + invite} invite={invite} />;
+}
 
+type Session = { role: 'guest' | 'locked' | 'expired' | 'error' } | { role: 'owner'; tmdb: string };
+
+function Access({ invite }: { invite: string }) {
+  const { t } = useI18n();
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void api<Session>('session', 'POST', {})
+      .then((s) => {
+        if (active) setSession(s);
+      })
+      .catch(() => {
+        if (active) setSession({ role: 'error' });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const accept = async () => {
+    setBusy(true);
+    try {
+      const answer = await api<Session>('session', 'POST', { invite });
+      setSession(answer);
+    } catch {
+      setSession({ role: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!session) return <Loading label={t('auth.loading')} />;
+  if (invite && (session.role === 'guest' || session.role === 'owner'))
+    return <Navigate to="/" replace />;
+  if (session.role === 'guest') return <Guest />;
+  if (session.role !== 'owner')
+    return <Locked status={session.role} invite={!!invite} busy={busy} accept={accept} />;
   return (
-    <CollectionProvider>
-      <AllowlistGate />
-    </CollectionProvider>
+    <TmdbProvider token={session.tmdb}>
+      <CollectionProvider>
+        <AllowlistGate />
+      </CollectionProvider>
+    </TmdbProvider>
   );
 }
 
@@ -45,7 +83,7 @@ function AllowlistGate() {
   const { t } = useI18n();
   const { status } = useCollection();
 
-  if (status === 'denied') return <Locked />;
+  if (status === 'denied' || status === 'error') return <Locked status="error" />;
   if (status === 'loading') return <Loading label={t('auth.loading')} />;
 
   return (
@@ -72,11 +110,9 @@ export function App() {
         <ToastProvider>
           {isFirebaseConfigured ? (
             <BrowserRouter>
-              <TmdbProvider>
-                <AuthProvider>
-                  <Gate />
-                </AuthProvider>
-              </TmdbProvider>
+              <AuthProvider>
+                <Gate />
+              </AuthProvider>
             </BrowserRouter>
           ) : (
             <ConfigError />

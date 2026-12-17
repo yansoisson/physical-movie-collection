@@ -21,6 +21,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: npm ci --prefix functions
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -65,9 +67,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Security rules
+      - run: npm ci --prefix functions
+      - name: API and security rules
         run: |
-          npx --yes firebase-tools@14 emulators:exec \
-            --only auth,firestore \
-            --project physical-movies \
-            "node scripts/test-rules.mjs"
+          npx --yes firebase-tools@15.32.0 emulators:exec \
+            --only auth,firestore,functions \
+            --project demo-movies \
+            "node scripts/test-rules.mjs && node scripts/test-api.mjs"

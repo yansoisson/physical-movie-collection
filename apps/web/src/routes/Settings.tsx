@@ -27,6 +27,8 @@ import { Sheet } from '../components/Sheet';
 import { Button, Field, IconButton, Segmented, TextInput } from '../components/ui';
 import { downloadText } from '../lib/download';
 import { useScrollToTop } from '../lib/useScrollRestoration';
+import { AccessSettings } from './AccessSettings';
+import { HistorySettings } from './HistorySettings';
 import styles from './settings.module.css';
 
 export function Settings() {
@@ -112,6 +114,8 @@ export function Settings() {
         </div>
       </Section>
 
+      <AccessSettings />
+      <HistorySettings />
       <LocationSettings />
 
       <Section title={t('settings.data')}>

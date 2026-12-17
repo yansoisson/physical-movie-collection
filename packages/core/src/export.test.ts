@@ -29,7 +29,7 @@ describe('parseExport', () => {
     title: 'Alien',
     year: 1979,
     runtime: 117,
-    copies: [makeCopy({ format: 'combo', edition: 'Steelbook' })],
+    copies: [makeCopy({ format: 'combo', edition: 'Steelbook', locationId: 'shelf-2' })],
   });
   const watch = makeWatch({ movieId: movie.id, rating: 5 });
   const payload = buildExport({

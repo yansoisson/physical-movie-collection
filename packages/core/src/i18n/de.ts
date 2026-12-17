@@ -2,6 +2,69 @@ import type { MessageKey } from './en';
 
 /** German catalogue. Informal address ("du") — this is a personal shelf. */
 export const de: Record<MessageKey, string> = {
+  'guest.welcome': 'Du bist eingeladen. Melde dich mit Google an, um den Filmkatalog zu öffnen.',
+  'guest.accept': 'Einladung annehmen',
+  'guest.privacy':
+    'Du kannst Filme entdecken und eine private Watchlist anlegen. Der Besitzer sieht deine Google-E-Mail-Adresse und deine Ausleihwünsche.',
+  'guest.invalid':
+    'Dieser Link ist abgelaufen oder schon verwendet. Bitte den Besitzer um eine neue Einladung.',
+  'guest.locked':
+    'Öffne deinen Einladungslink oder melde dich mit dem bereits eingeladenen Google-Konto an.',
+  'guest.all': 'Filmkatalog',
+  'guest.watchlist': 'Watchlist',
+  'guest.requests': 'Ausleihwünsche',
+  'guest.search': 'Titel, Jahr, Genre oder Regie',
+  'guest.empty': 'Deine Liste ist noch leer',
+  'guest.browse': 'Filme entdecken',
+  'guest.requestHint':
+    'Der Besitzer sieht deinen Wunsch und deine E-Mail-Adresse. Du kannst den Wunsch jederzeit zurückziehen.',
+  'guest.watchHint': 'Nur du siehst deine Watchlist.',
+  'guest.watch': 'Auf die Watchlist',
+  'guest.unwatch': 'Von der Watchlist entfernen',
+  'guest.request': 'Ausleihe anfragen',
+  'guest.cancel': 'Ausleihwunsch zurückziehen',
+  'guest.removed': 'Von deiner Liste entfernt',
+  'guest.saved': 'Auf deiner Watchlist gespeichert',
+  'guest.requested': 'Ausleihwunsch eingetragen',
+  'access.requests': 'Ausleihwünsche deiner Gäste',
+  'access.empty': 'Zurzeit gibt es keine Ausleihwünsche.',
+  'access.guests': 'Gäste einladen',
+  'access.hint':
+    'Erstelle pro Person einen Link. Er gilt einmalig für sieben Tage. Kopiere ihn direkt und verschicke ihn privat. Nach der Anmeldung bleibt der Zugang bis zum Widerruf bestehen.',
+  'access.invite': 'Einladungslink erstellen',
+  'access.expires': 'Offen bis {date}',
+  'access.revoke': 'Zugriff widerrufen für {name}',
+  'access.revokeConfirm': 'Diesen Zugang sofort widerrufen?',
+  'access.revokeGuest':
+    'Gastzugang widerrufen? Dabei werden auch die Watchlist und Ausleihwünsche dieses Gasts gelöscht.',
+  'access.refresh': 'Aktualisieren',
+  'access.api': 'Private API',
+  'access.keyHint':
+    'Jeder Schlüssel erlaubt das Lesen, Ändern und Löschen deiner Sammlung. Er wird nur einmal angezeigt. Speichere ihn sicher und verwende ihn als Bearer-Token.',
+  'access.label': 'Name des Programms',
+  'access.create': 'API-Schlüssel erstellen',
+  'history.more': 'Ältere Versionen laden',
+  'history.title': 'Versionsverlauf',
+  'history.hint':
+    'Verfügbar ab {date} für bis zu ein Jahr. Wähle eine Änderung oder gib einen Zeitpunkt ein. Du erhältst den Stand direkt nach der gewählten Änderung.',
+  'history.instant': 'Zeitpunkt eingeben',
+  'history.local': 'Datum und Uhrzeit auf diesem Gerät',
+  'history.version': 'Gespeicherter Stand',
+  'history.owner': 'App',
+  'history.api': 'API',
+  'history.mcp': 'MCP',
+  'history.restore': 'Wiederherstellen',
+  'history.start': 'Ausgangsstand',
+  'history.preview': 'Vorschau der Änderungen',
+  'history.counts':
+    'Filme {movies} · Sichtungen {watches} · Wunschliste {wishlist} · Einstellungen {settings}',
+  'history.confirm':
+    'Damit setzt du die gesamte Sammlung zurück. Später hinzugefügte Einträge verschwinden. Der bisherige Stand bleibt im Verlauf erhalten. Gastzugänge und Schlüssel bleiben unverändert.',
+  'history.identical': 'Dieser Stand ist mit dem aktuellen identisch.',
+  'history.done': 'Sammlung wiederhergestellt',
+  'history.changed': 'Die Sammlung hat sich geändert. Prüfe den Verlauf erneut.',
+  'history.range': 'Wähle einen Zeitpunkt innerhalb des verfügbaren Zeitraums.',
+
   // --- Navigation ---------------------------------------------------------
   'nav.collection': 'Sammlung',
   'nav.insights': 'Auswertung',

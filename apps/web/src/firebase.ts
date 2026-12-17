@@ -7,20 +7,14 @@ import {
   initializeAuth,
   type Auth,
 } from 'firebase/auth';
-import {
-  connectFirestoreEmulator,
-  initializeFirestore,
-  persistentLocalCache,
-  persistentSingleTabManager,
-  type Firestore,
-} from 'firebase/firestore';
+import { connectFirestoreEmulator, initializeFirestore, type Firestore } from 'firebase/firestore';
 
 /**
  * Firebase wiring.
  *
  * Every value here is public by design — the web config identifies the
- * project, it does not authorise anything. Access is decided entirely by
- * firestore.rules.
+ * project, it does not authorise anything. Access is checked by the Function
+ * and by Firestore security rules for the owner’s live views.
  */
 
 const config = {
@@ -90,12 +84,8 @@ export function getAuthClient(): Auth {
 
 export function getDb(): Firestore {
   if (!firestoreInstance) {
-    // A local cache is not offline support — the app shell still needs the
-    // network — but it makes a warm start render the shelf instantly instead
-    // of waiting on a round trip, which matters a lot on a phone.
-    firestoreInstance = initializeFirestore(getApp(), {
-      localCache: persistentLocalCache({ tabManager: persistentSingleTabManager({}) }),
-    });
+    // Keep private shelf data out of persistent storage on shared devices.
+    firestoreInstance = initializeFirestore(getApp(), {});
     if (useEmulators) {
       connectFirestoreEmulator(firestoreInstance, '127.0.0.1', 8080);
     }

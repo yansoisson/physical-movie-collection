@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '.firebase/**', 'pnpm-lock.yaml'],
+    ignores: ['backups/**', '**/dist/**', '**/coverage/**', '.firebase/**', 'pnpm-lock.yaml'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -40,7 +40,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs', 'apps/mcp/**/*.{ts,mjs}', '*.config.{js,ts}'],
+    files: ['scripts/**/*.mjs', 'functions/**/*.mjs', 'apps/mcp/**/*.{ts,mjs}', '*.config.{js,ts}'],
     languageOptions: {
       globals: globals.node,
     },

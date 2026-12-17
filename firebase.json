@@ -10,6 +10,13 @@
     "cleanUrls": true,
     "rewrites": [
       {
+        "source": "/api/**",
+        "function": {
+          "functionId": "shelf",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
@@ -46,6 +53,19 @@
             "value": "public, max-age=31536000, immutable"
           }
         ]
+      },
+      {
+        "source": "/api/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          },
+          {
+            "key": "Vary",
+            "value": "Authorization"
+          }
+        ]
       }
     ]
   },
@@ -63,6 +83,14 @@
       "enabled": true,
       "port": 4000
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "functions": {
+      "port": 5001
+    }
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules", ".git", "*.log", "*.test.mjs", ".env*"]
   }
 }

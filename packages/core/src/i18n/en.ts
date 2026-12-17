@@ -5,6 +5,69 @@
  * every other count. See `translate()`.
  */
 export const en = {
+  'guest.welcome': 'You’re invited. Sign in with Google to explore the film catalogue.',
+  'guest.accept': 'Accept invitation',
+  'guest.privacy':
+    'Explore the catalogue and keep a private watchlist. The owner sees your Google email and your borrowing requests.',
+  'guest.invalid':
+    'This link has expired or has already been used. Ask the owner for a new invitation.',
+  'guest.locked':
+    'Open your invitation link or sign in with the Google account you used to accept it.',
+  'guest.all': 'Film catalogue',
+  'guest.watchlist': 'Watchlist',
+  'guest.requests': 'Requests',
+  'guest.search': 'Title, year, genre or director',
+  'guest.empty': 'Your list is empty',
+  'guest.browse': 'Explore films',
+  'guest.requestHint':
+    'The owner sees your request and email address. You can withdraw your request at any time.',
+  'guest.watchHint': 'Only you can see your watchlist.',
+  'guest.watch': 'Add to watchlist',
+  'guest.unwatch': 'Remove from watchlist',
+  'guest.request': 'Request to borrow',
+  'guest.cancel': 'Withdraw request',
+  'guest.removed': 'Removed from your list',
+  'guest.saved': 'Added to your watchlist',
+  'guest.requested': 'Request sent',
+  'access.requests': 'Guest requests',
+  'access.empty': 'No borrowing requests yet.',
+  'access.guests': 'Invite guests',
+  'access.hint':
+    'Create one link per person. It works once and expires in seven days. Copy it now and share it privately. Once accepted, access lasts until revoked.',
+  'access.invite': 'Create invitation link',
+  'access.expires': 'Pending until {date}',
+  'access.revoke': 'Revoke access for {name}',
+  'access.revokeConfirm': 'Revoke this access now?',
+  'access.revokeGuest':
+    'Revoke guest access? This also deletes this guest’s watchlist and requests.',
+  'access.refresh': 'Refresh',
+  'access.api': 'Private API',
+  'access.keyHint':
+    'Each key allows reading, changing and deleting your collection. It is shown only once. Store it securely and use it as a bearer token.',
+  'access.label': 'Application name',
+  'access.create': 'Create API key',
+  'history.more': 'Load older versions',
+  'history.title': 'Version history',
+  'history.hint':
+    'Available from {date} for up to one year. Choose a change or enter a time. Each version shows the state immediately after that change.',
+  'history.instant': 'Enter a date and time',
+  'history.local': 'Date and time on this device',
+  'history.version': 'Saved version',
+  'history.owner': 'App',
+  'history.api': 'API',
+  'history.mcp': 'MCP',
+  'history.restore': 'Restore',
+  'history.start': 'Initial state',
+  'history.preview': 'Preview changes',
+  'history.counts':
+    'Films {movies} · Viewings {watches} · Wishlist {wishlist} · Settings {settings}',
+  'history.confirm':
+    'This restores the whole collection and removes later additions. The current state stays in history. Guest access and keys remain unchanged.',
+  'history.identical': 'This version matches the current collection.',
+  'history.done': 'Collection restored',
+  'history.changed': 'The collection has changed. Check the history again.',
+  'history.range': 'Choose a time within the available range.',
+
   // --- Navigation ---------------------------------------------------------
   'nav.collection': 'Collection',
   'nav.insights': 'Insights',

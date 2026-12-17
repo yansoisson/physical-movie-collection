@@ -1,4 +1,9 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "revisions", "fieldPath": "expires", "ttl": true, "indexes": [] },
+    { "collectionGroup": "revisions", "fieldPath": "bytes", "indexes": [] },
+    { "collectionGroup": "revisionParts", "fieldPath": "expires", "ttl": true, "indexes": [] },
+    { "collectionGroup": "revisionParts", "fieldPath": "bytes", "indexes": [] }
+  ]
 }

@@ -26,9 +26,12 @@
     "deploy:hosting": "pnpm build && pnpm check:bundle && firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "test:rules": "node scripts/test-rules.mjs",
-    "emulators": "firebase emulators:start --only auth,firestore",
+    "emulators": "firebase emulators:start --only auth,firestore,functions --project demo-movies",
     "mcp:smoke": "node apps/mcp/smoke-test.mjs",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "backup": "node scripts/backup.mjs",
+    "deploy:functions": "firebase deploy --only functions:shelf"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",

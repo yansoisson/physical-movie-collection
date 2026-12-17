@@ -3,7 +3,7 @@ import { GoogleMark } from '../components/Icon';
 import { Button } from '../components/ui';
 import styles from './auth.module.css';
 
-export function SignIn() {
+export function SignIn({ invited }: { invited: boolean }) {
   const { t } = useI18n();
   const { signIn, busy, error } = useAuth();
 
@@ -17,7 +17,7 @@ export function SignIn() {
             <span />
           </span>
           <h1 className={styles.wordmark}>{t('auth.signIn.title')}</h1>
-          <p className={styles.tagline}>{t('auth.signIn.tagline')}</p>
+          <p className={styles.tagline}>{t(invited ? 'guest.welcome' : 'auth.signIn.tagline')}</p>
         </div>
 
         {error && (

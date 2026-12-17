@@ -5,3 +5,6 @@ coverage
 firestore.rules
 *.log
 .nvmrc
+
+backups
+functions/package-lock.json

@@ -1,29 +1,20 @@
 # Data model
 
-Three top-level Firestore collections. One shelf per Firebase project, shared
-by everyone on the allowlist.
+One private shelf with four versioned Firestore paths.
 
 ```
 movies/{movieId}      a title you own, with its cases embedded
 watches/{watchId}     one viewing
 wishlist/{itemId}     something you do not own yet
+settings/app          locations, defaultLocationId, collectionSort, wishlistSort
 ```
 
 ## Conventions
 
-**Dates are ISO 8601 strings, not Firestore Timestamps.** An export is then
-byte-for-byte what is stored, the same shapes work in a non-Firebase client,
-and ISO strings sort lexicographically, which is all the ordering this app
-needs. The cost is no server-side timestamps — acceptable for a single-owner
-app.
-
-**Optional fields are `null`, never absent or `undefined`.** Firestore rejects
-`undefined`, so writes go through `pruneUndefined()` first.
-
-**Nothing is paginated.** A personal shelf is a few hundred documents, so the
-app subscribes to all three collections and does its filtering, sorting and
-statistics in memory. That keeps search instant and means no composite indexes
-to deploy — `firestore.indexes.json` is deliberately empty.
+Collection dates use ISO strings. The journal and access records use
+server timestamps. Firestore rejects undefined values. Older entries can
+omit optional fields. The owner subscribes to all four paths. Filtering,
+sorting and statistics run in the browser.
 
 ## `movies/{movieId}`
 
@@ -35,6 +26,7 @@ to deploy — `firestore.indexes.json` is deliberately empty.
   titleDe: string | null;      // German title, when it differs
   originalTitle: string | null;
   year: number | null;
+  releaseDate: string | null;
   runtime: number | null;      // minutes; drives every watch-time statistic
   posterPath: string | null;   // TMDB path like "/wZv2Xj.jpg", not a URL
   backdropPath: string | null;
@@ -70,6 +62,7 @@ on their own.
   format: '4k' | 'hd' | 'combo';
   edition: string | null;      // "Steelbook", "Mediabook", "Director's Cut"
   notes: string | null;
+  locationId?: string | null;
   purchasedAt: string | null;  // ISO date, yyyy-mm-dd
   loan: {                      // present only while it is lent out
     to: string;
@@ -115,6 +108,7 @@ in the previous month.
   title: string;
   titleDe: string | null;
   year: number | null;
+  releaseDate: string | null;
   posterPath: string | null;
   runtime: number | null;
   desiredFormat: '4k' | 'hd' | 'combo' | null;
@@ -124,15 +118,15 @@ in the previous month.
   note: string | null;
   addedAt: string;
 }
+```
 
 A removed entry is not deleted: `deletedAt` is stamped and it stays readable
 for 30 days so a mis-tap can be undone. Purging happens opportunistically when
-the app loads, because the free plan has no server to run a scheduled job on.
+the owner opens the app. The server verifies each expiry and journals the purge.
 
 Entries written before these fields existed are filled in on read by
 `normalizeWishlistItem`: no genres, buyable (that is why they were listed), and
 not deleted.
-```
 
 "I bought it" moves the entry into `movies` with one copy of the chosen format
 and deletes the wishlist document, in a single batch.
@@ -160,19 +154,34 @@ quietly skew every statistic. Affected movies get their `watchCount` and
 The trailing `/1` is the schema version. A file from a newer version is
 refused rather than half-read.
 
-## Security
+## Access and history
 
-Every collection is gated on the same check:
+Only the verified Google owner can read private documents directly. All client
+writes are denied, including the owner's. The HTTPS function verifies Firebase ID
+tokens or hashed program keys. Guest routes use the authenticated UID and a
+fixed allowlist of public film properties. A guest has exactly one private
+`guests/{uid}` document. Watchlists and requests contain opaque film IDs.
+Request timestamps are visible only to the owner. Access records, key hashes
+and invitations have no Firestore client permissions. Program keys have
+collection access and read-only access to the request list.
 
-```
-request.auth != null
-  && request.auth.token.firebase.sign_in_provider == 'google.com'
-  && request.auth.uid in owners()
-```
+Each change reads `journal/head` in a transaction. The function or local MCP
+server records the previous value of each changed document, including a null
+marker for a newly created document. The same transaction creates an immutable
+`revisions/{sequence}` record with a server timestamp, updates the live documents
+and advances the counter. Large compressed payloads are split into
+`revisionParts`. The client cannot provide history values or the journal clock.
 
-`owners()` returns a list literal that `pnpm claim` maintains between markers
-in `firestore.rules`. An empty list — the state of a fresh deployment — closes
-the instance to everybody. Collections outside the three above are denied
-outright.
+For a chosen instant the server reverses every later revision in descending
+sequence order, failing on a gap. The preview and restore check the head number
+to reject a stale preview. A restore writes only changed paths and journals its
+own preimages. Versions are selectable for 366 days starting at activation.
+Firestore TTL targets 368 days to leave a cleanup margin. No earlier versions
+can be inferred from the original documents.
 
-See `scripts/test-rules.mjs` for the tests that hold this up.
+The history is protected from app and API users. Project administrators and
+holders of Admin SDK credentials can bypass rules. Avoid direct database edits,
+including older MCP processes. The design assumes a personal shelf small enough
+for a restore to fit one [Firestore transaction](https://firebase.google.com/docs/firestore/manage-data/transactions).
+Oversize transactions fail atomically. Keep independent backups. Device
+preferences, guest profiles and security grants are outside the rewind scope.

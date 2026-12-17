@@ -6,7 +6,7 @@ cost time once.
 ## What this is
 
 A self-hosted tracker for a physical Blu-ray and 4K UHD collection. pnpm
-monorepo, Firebase free (Spark) plan, no server. Live at
+monorepo, Firebase Blaze and one warm HTTPS Function. Live at
 https://physical-movies.web.app and, once DNS is set up, at
 movies.yansoisson.com.
 
@@ -14,7 +14,8 @@ movies.yansoisson.com.
 apps/web        Vite + React + TypeScript, mobile-first
 apps/mcp        MCP server for importing purchases from receipt screenshots
 packages/core   domain layer: types, search, stats, recommendations, TMDB, i18n
-scripts/        claim.mjs (owner allowlist), test-rules.mjs
+functions/      HTTPS API, guest projection and collection journal
+scripts/        backup, tests and single-owner setup
 ```
 
 ## The owner's preferences
@@ -50,8 +51,7 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
 - **Theme and language are local; locations and sort order are not.** Anything
   about the device stays in the browser, anything about the collection goes in
   `settings/app` in Firestore and follows the user between devices.
-- **Dates are ISO strings**, never Firestore Timestamps — an export is exactly
-  what is stored.
+- **Collection dates are ISO strings**. Server timestamps order journal entries.
 - **A watch stores a runtime snapshot** so a later TMDB correction cannot
   rewrite past watch time.
 - **Copies are embedded in the movie document**, not a subcollection.
@@ -113,12 +113,11 @@ scripts/        claim.mjs (owner allowlist), test-rules.mjs
 
 ## Firebase
 
-Project `physical-movies`, Spark plan. `.firebaserc` and `.env.local` are
-git-ignored and local to this checkout.
-
-Access is an allowlist of user ids **inside `firestore.rules`**, managed by
-`pnpm claim`. Anyone may sign in with Google; signing in grants nothing. The
-owner is `AdgbQYqmSyZKsdAILPcnIoBUwKo1`.
+Project `physical-movies` uses Blaze. Install Functions dependencies with
+`npm ci --prefix functions`. Owner UID configuration lives in `firestore.rules`
+and `functions/owner.json`. Use Settings to invite guests. Keep all collection
+writes inside `versioned()` including local MCP changes. See [setup](docs/SETUP.md)
+and [API](docs/API.md). Keep backups, keys and environment files private.
 
 ```bash
 pnpm dev            pnpm build           pnpm deploy

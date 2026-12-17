@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getFirestore, type DocumentData, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import {
   createId,
   createTmdbClient,
@@ -12,6 +12,7 @@ import {
   type Watch,
   type WishlistItem,
 } from '@physical-movies/core';
+import { versioned } from '../../../functions/history.mjs';
 import { readConfig, type Config } from './config';
 
 /**
@@ -21,12 +22,6 @@ import { readConfig, type Config } from './config';
  * the allowlist does not apply here. That is the point (there is no browser to
  * sign in with) and also the reason the key is treated like a password.
  */
-
-/**
- * Domain types are interfaces, which never gain the implicit index signature
- * that Firestore's DocumentData expects, so writes widen explicitly.
- */
-const asDocument = (value: object): DocumentData => value as DocumentData;
 
 let firestore: Firestore | null = null;
 let tmdbClient: TmdbClient | null = null;
@@ -146,18 +141,23 @@ export async function createMovie(input: NewMovie): Promise<Movie> {
     lastWatchedAt: null,
   };
 
-  await ref.set(asDocument(pruneUndefined(movie)));
+  await versioned(db(), FieldValue.serverTimestamp, 'mcp', async (_tx, changes) => {
+    changes.set(ref.path, pruneUndefined(movie));
+  });
   return movie;
 }
 
 export async function appendCopy(movie: Movie, copy: Copy): Promise<void> {
-  await db()
-    .collection('movies')
-    .doc(movie.id)
-    .update({
-      copies: pruneUndefined([...movie.copies, copy]),
+  const ref = db().collection('movies').doc(movie.id);
+  await versioned(db(), FieldValue.serverTimestamp, 'mcp', async (tx, changes) => {
+    const current = (await tx.get(ref)).data() as Movie | undefined;
+    if (!current) throw new Error('Movie no longer exists.');
+    changes.set(ref.path, {
+      ...current,
+      copies: pruneUndefined([...current.copies, copy]),
       updatedAt: new Date().toISOString(),
     });
+  });
 }
 
 export type NewWishlistItem = Omit<
@@ -176,6 +176,8 @@ export async function addWishlistItem(item: NewWishlistItem): Promise<WishlistIt
     id: ref.id,
     addedAt: new Date().toISOString(),
   };
-  await ref.set(asDocument(pruneUndefined(entry)));
+  await versioned(db(), FieldValue.serverTimestamp, 'mcp', async (_tx, changes) => {
+    changes.set(ref.path, pruneUndefined(entry));
+  });
   return entry;
 }

@@ -1,4 +1,10 @@
-import { DISCS_PER_FORMAT, type Copy, type DiscFormat, type Movie } from './types';
+import {
+  DISCS_PER_FORMAT,
+  type CatalogueMovie,
+  type Copy,
+  type DiscFormat,
+  type Movie,
+} from './types';
 
 /**
  * Does the shelf hold this movie in the given resolution at all?
@@ -29,13 +35,14 @@ export function copyHasFormat(copy: Copy, format: DiscFormat): boolean {
  * Blu-ray case: what matters is what you end up owning, not how many boxes it
  * came in. Null when there are no copies at all.
  */
-export function formatBucket(movie: Movie): DiscFormat | null {
+export function formatBucket(movie: Movie | CatalogueMovie): DiscFormat | null {
   let has4k = false;
   let hasHd = false;
 
-  for (const copy of movie.copies) {
-    if (copy.format === '4k' || copy.format === 'combo') has4k = true;
-    if (copy.format === 'hd' || copy.format === 'combo') hasHd = true;
+  const formats = 'formats' in movie ? movie.formats : movie.copies.map((copy) => copy.format);
+  for (const format of formats) {
+    if (format === '4k' || format === 'combo') has4k = true;
+    if (format === 'hd' || format === 'combo') hasHd = true;
   }
 
   if (has4k && hasHd) return 'combo';
@@ -50,7 +57,7 @@ export function formatBucket(movie: Movie): DiscFormat | null {
  * Deliberately the same answer as the format filter: a tile shown under
  * "Full HD" must not carry an amber spine.
  */
-export function bestFormat(movie: Movie): DiscFormat | null {
+export function bestFormat(movie: Movie | CatalogueMovie): DiscFormat | null {
   return formatBucket(movie);
 }
 

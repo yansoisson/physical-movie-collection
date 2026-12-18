@@ -103,6 +103,7 @@ try {
   const start = (await ownerApi('admin/history')).head;
   const film = await api('v1/movies', 'POST', {
     title: 'Test ' + nonce,
+    releaseDate: '2002-03-04',
     personalNote: 'PRIVATE',
     runtime: 100,
     copies: [
@@ -151,6 +152,7 @@ try {
       'titleDe',
       'originalTitle',
       'year',
+      'releaseDate',
       'runtime',
       'posterPath',
       'overviewEn',
@@ -160,6 +162,7 @@ try {
       'formats',
     ].sort(),
   );
+  assert.equal(guestFilm.releaseDate, '2002-03-04');
   assert(!JSON.stringify(guestFilm).includes('PRIVATE'));
   const req = 'guest/requests/' + guestFilm.id;
   await a('guest/watchlist/' + guestFilm.id, 'PUT', {});
@@ -171,6 +174,14 @@ try {
   await b(req, 'PUT', {});
   assert.deepEqual((await a('guest')).requests, [guestFilm.id]);
   assert.deepEqual((await b('guest')).requests, [guestFilm.id]);
+  // An owner-only change must leave both the contents and the order of the
+  // public catalogue untouched, even when the last lent copy returns.
+  await api(path, 'PATCH', {
+    addedAt: '2019-01-02T03:04:05Z',
+    copies: [{ format: 'hd', locationId: 'PRIVATE' }],
+  });
+  await api('v1/watches/' + w.id, 'PATCH', { note: 'PRIVATE 3' });
+  assert.deepEqual((await a('guest')).movies, catalogue.movies);
   const admin = await ownerApi('admin');
   const rows = await api('v1/requests');
   assert.deepEqual(rows, admin.requests);

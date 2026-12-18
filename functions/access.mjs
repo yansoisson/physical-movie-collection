@@ -71,6 +71,7 @@ export function catalogueMovie(key, m) {
     titleDe: m.titleDe ?? null,
     originalTitle: m.originalTitle ?? null,
     year: m.year,
+    releaseDate: m.releaseDate ?? null,
     runtime: m.runtime,
     posterPath: m.posterPath,
     overviewEn: m.overviewEn ?? null,

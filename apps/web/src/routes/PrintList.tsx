@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DISC_FORMATS,
@@ -7,6 +7,10 @@ import {
   displayTitle,
   filterAndSortMovies,
   genreName,
+  sortCatalogue,
+  type CatalogueMovie,
+  type CatalogueFilter,
+  type DiscFormat,
   locationName,
   movieLocationIds,
   posterUrl,
@@ -14,9 +18,10 @@ import {
   type Movie,
 } from '@physical-movies/core';
 import { useCollection, useI18n } from '../app/context';
-import { Button } from '../components/ui';
+import { Button, Segmented } from '../components/ui';
 import { readStoredFilter } from '../lib/filterStorage';
 import { useFormatLabels } from '../lib/labels';
+import { useScrollToTop } from '../lib/useScrollRestoration';
 import styles from './print.module.css';
 
 /** A cover stuck behind a dead connection must not block the whole page. */
@@ -63,7 +68,6 @@ export function PrintList() {
   const { t, locale } = useI18n();
   const { movies, settings } = useCollection();
   const formatLabels = useFormatLabels();
-  const navigate = useNavigate();
 
   // Read once: this screen is a snapshot, and a filter changing underneath a
   // half-printed page would be worse than a stale one.
@@ -74,6 +78,128 @@ export function PrintList() {
     [movies, filter, locale, settings],
   );
 
+  const totalDiscs = visible.reduce((sum, movie) => sum + discCount(movie), 0);
+
+  const summary = useMemo(() => {
+    const parts: string[] = [];
+    if (filter.query) parts.push(`“${filter.query}”`);
+    for (const format of DISC_FORMATS) {
+      if (filter.formats.includes(format)) parts.push(formatLabels.long(format));
+    }
+    if (filter.watchState !== 'all') {
+      parts.push(filter.watchState === 'watched' ? t('filter.watched') : t('filter.unwatched'));
+    }
+    if (filter.loanState !== 'all') {
+      parts.push(filter.loanState === 'loaned' ? t('filter.loaned') : t('filter.onShelf'));
+    }
+    for (const id of filter.genreIds) {
+      const name = genreName(id, locale);
+      if (name) parts.push(name);
+    }
+    for (const id of filter.locationIds) {
+      const name = locationName(id, settings);
+      if (name) parts.push(name);
+    }
+    return parts.join(' · ');
+  }, [filter, formatLabels, t, locale, settings]);
+
+  const cards = useMemo(
+    () =>
+      visible.map((movie) => ({
+        ...printItem(movie),
+        detail: exceptionalLocation(movie, settings),
+      })),
+    [visible, settings],
+  );
+
+  return (
+    <PrintPreview
+      visible={cards}
+      title={t('print.title')}
+      subtitle={t('print.subtitle', { count: visible.length, discs: totalDiscs })}
+      summary={summary}
+    />
+  );
+}
+
+// The shared print renderer only needs these fields. The two routes build
+// their captions separately, before any data reaches the printable page.
+type PrintItem = Pick<Movie, 'id' | 'title' | 'titleDe' | 'year' | 'posterPath'> & {
+  format: DiscFormat | null;
+  detail: string | null;
+};
+
+function printItem(movie: Movie | CatalogueMovie) {
+  const { id, title, titleDe, year, posterPath } = movie;
+  return { id, title, titleDe, year, posterPath, format: bestFormat(movie) };
+}
+
+export function GuestPrintList({
+  movies,
+  selection,
+  filter,
+}: {
+  movies: CatalogueMovie[];
+  selection: CatalogueMovie[];
+  filter: CatalogueFilter;
+}) {
+  const { t, locale } = useI18n();
+  const [scope, setScope] = useState<'all' | 'selection'>('all');
+  // Returning focus from the system print dialog refreshes the catalogue.
+  // Freeze both sets so that it cannot redraw a partially prepared document.
+  const [pages] = useState(() => {
+    const card = (film: CatalogueMovie): PrintItem => ({
+      ...printItem(film),
+      detail: film.runtime ? t('unit.minutesShort', { count: film.runtime }) : null,
+    });
+    return {
+      all: sortCatalogue(movies, filter.sort, filter.direction, locale).map(card),
+      selection: selection.map(card),
+    };
+  });
+  const canChoose = pages.selection.length > 0 && pages.selection.length < pages.all.length;
+  return (
+    <PrintPreview
+      key={scope}
+      visible={pages[scope]}
+      title={t('guest.all')}
+      subtitle={t('guest.films', { count: pages[scope].length })}
+      scopeControl={
+        canChoose && (
+          <Segmented<'all' | 'selection'>
+            label={t('print.scope')}
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: 'all', label: t('print.all', { count: pages.all.length }) },
+              {
+                value: 'selection',
+                label: t('print.selection', { count: pages.selection.length }),
+              },
+            ]}
+          />
+        )
+      }
+    />
+  );
+}
+
+function PrintPreview({
+  visible,
+  title,
+  subtitle,
+  summary,
+  scopeControl,
+}: {
+  visible: PrintItem[];
+  title: string;
+  subtitle: string;
+  summary?: string;
+  scopeControl?: ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const navigate = useNavigate();
+  useScrollToTop();
   /**
    * Covers must be on the page before the print dialogue opens.
    *
@@ -209,31 +335,6 @@ export function PrintList() {
 
   const imageCount = visible.filter((movie) => movie.posterPath !== null).length;
 
-  const totalDiscs = visible.reduce((sum, movie) => sum + discCount(movie), 0);
-
-  const summary = useMemo(() => {
-    const parts: string[] = [];
-    if (filter.query) parts.push(`“${filter.query}”`);
-    for (const format of DISC_FORMATS) {
-      if (filter.formats.includes(format)) parts.push(formatLabels.long(format));
-    }
-    if (filter.watchState !== 'all') {
-      parts.push(filter.watchState === 'watched' ? t('filter.watched') : t('filter.unwatched'));
-    }
-    if (filter.loanState !== 'all') {
-      parts.push(filter.loanState === 'loaned' ? t('filter.loaned') : t('filter.onShelf'));
-    }
-    for (const id of filter.genreIds) {
-      const name = genreName(id, locale);
-      if (name) parts.push(name);
-    }
-    for (const id of filter.locationIds) {
-      const name = locationName(id, settings);
-      if (name) parts.push(name);
-    }
-    return parts.join(' · ');
-  }, [filter, formatLabels, t, locale, settings]);
-
   return (
     <div className={styles.page}>
       <div className={styles.controls}>
@@ -253,11 +354,14 @@ export function PrintList() {
         </Button>
       </div>
 
+      {scopeControl && (
+        <fieldset className={styles.scope} disabled={printing}>
+          {scopeControl}
+        </fieldset>
+      )}
       <header className={styles.header}>
-        <h1 className={styles.title}>{t('print.title')}</h1>
-        <p className={styles.meta}>
-          {t('print.subtitle', { count: visible.length, discs: totalDiscs })}
-        </p>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.meta}>{subtitle}</p>
         {summary && <p className={styles.meta}>{t('print.filtered', { summary })}</p>}
       </header>
 
@@ -268,16 +372,7 @@ export function PrintList() {
           {inRows(visible, PRINT_COLUMNS).map((row) => (
             <div className={styles.row} key={row[0]?.id}>
               {row.map((movie) => (
-                <PrintCard
-                  key={movie.id}
-                  movie={movie}
-                  locale={locale}
-                  where={exceptionalLocation(movie, settings)}
-                  formatLabel={(() => {
-                    const format = bestFormat(movie);
-                    return format ? formatLabels.short(format) : null;
-                  })()}
-                />
+                <PrintCard key={movie.id} movie={movie} locale={locale} />
               ))}
             </div>
           ))}
@@ -304,27 +399,20 @@ function exceptionalLocation(movie: Movie, settings: AppSettings): string | null
     .join(', ');
 }
 
-function PrintCard({
-  movie,
-  locale,
-  where,
-  formatLabel,
-}: {
-  movie: Movie;
-  locale: 'en' | 'de';
-  where: string | null;
-  formatLabel: string | null;
-}) {
+function PrintCard({ movie, locale }: { movie: PrintItem; locale: 'en' | 'de' }) {
   const poster = posterUrl(movie.posterPath, 'w342');
-  const format = bestFormat(movie);
-
+  const [failed, setFailed] = useState(false);
+  const labels = useFormatLabels();
+  const { format } = movie;
+  const formatLabel = format ? labels.short(format) : null;
   return (
     <article className={styles.card}>
       <div className={styles.art}>
         <span className={styles.spine} data-format={format ?? undefined} aria-hidden="true" />
-        {poster ? (
+        {poster && !failed ? (
           <img
             src={poster}
+            onError={() => setFailed(true)}
             alt=""
             /* Never lazy: an image that has not loaded prints as a blank box. */
             loading="eager"
@@ -337,7 +425,7 @@ function PrintCard({
       </div>
       <p className={styles.cardTitle}>{displayTitle(movie, locale)}</p>
       <p className={styles.cardMeta}>
-        {[movie.year, formatLabel, where].filter(Boolean).join(' · ')}
+        {[movie.year, formatLabel, movie.detail].filter(Boolean).join(' · ')}
       </p>
     </article>
   );

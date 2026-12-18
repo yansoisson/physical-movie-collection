@@ -76,6 +76,24 @@ export interface Movie {
   lastWatchedAt: string | null;
 }
 
+// The guest API exposes film metadata and distinct formats only. In particular,
+// there are no individual copies or private collection timestamps here.
+export type CatalogueMovie = Pick<
+  Movie,
+  | 'id'
+  | 'title'
+  | 'titleDe'
+  | 'originalTitle'
+  | 'year'
+  | 'releaseDate'
+  | 'runtime'
+  | 'posterPath'
+  | 'directors'
+  | 'genreIds'
+  | 'overviewDe'
+  | 'overviewEn'
+> & { formats: DiscFormat[] };
+
 export interface Watch {
   id: string;
   movieId: string;

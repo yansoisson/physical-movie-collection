@@ -10,10 +10,16 @@ export const de: Record<MessageKey, string> = {
     'Dieser Link ist abgelaufen oder schon verwendet. Bitte den Besitzer um eine neue Einladung.',
   'guest.locked':
     'Öffne deinen Einladungslink oder melde dich mit dem bereits eingeladenen Google-Konto an.',
+  'guest.films': '{count} Filme',
+  'guest.films_one': '{count} Film',
+  'guest.filters': 'Filtern und sortieren',
+  'print.scope': 'Druckauswahl',
+  'print.all': 'Alle Filme ({count})',
+  'print.selection': 'Auswahl ({count})',
   'guest.all': 'Filmkatalog',
   'guest.watchlist': 'Watchlist',
   'guest.requests': 'Ausleihwünsche',
-  'guest.search': 'Titel, Jahr, Genre oder Regie',
+  'guest.search': 'Titel, Jahr, Genre, Regie',
   'guest.empty': 'Deine Liste ist noch leer',
   'guest.browse': 'Filme entdecken',
   'guest.requestHint':

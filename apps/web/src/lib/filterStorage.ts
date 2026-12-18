@@ -1,5 +1,8 @@
 import {
   DEFAULT_FILTER,
+  DEFAULT_CATALOGUE_FILTER,
+  parseCatalogueFilter,
+  type CatalogueFilter,
   DEFAULT_WISHLIST_FILTER,
   parseFilter,
   parseWishlistFilter,
@@ -54,5 +57,26 @@ export function writeStoredWishlistFilter(filter: WishlistFilter): void {
     window.sessionStorage.setItem(WISHLIST_KEY, JSON.stringify(filter));
   } catch {
     // See above: a filter that cannot be remembered still works while mounted.
+  }
+}
+
+// A browser may switch between the owner and several guests. Never seed the
+// guest view or its printout from the owner's saved search or sort.
+const guestKey = (uid: string) => 'physical-movies.guestFilter.' + uid;
+
+export function readGuestFilter(uid: string): CatalogueFilter {
+  try {
+    const raw = window.sessionStorage.getItem(guestKey(uid));
+    return raw ? parseCatalogueFilter(JSON.parse(raw)) : DEFAULT_CATALOGUE_FILTER;
+  } catch {
+    return DEFAULT_CATALOGUE_FILTER;
+  }
+}
+
+export function writeGuestFilter(uid: string, filter: CatalogueFilter): void {
+  try {
+    window.sessionStorage.setItem(guestKey(uid), JSON.stringify(filter));
+  } catch {
+    /* Keep the current in-memory selection when storage is disabled. */
   }
 }

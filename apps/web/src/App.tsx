@@ -30,7 +30,12 @@ function Gate() {
   const invite = new URLSearchParams(hash.slice(1)).get('invite') ?? '';
   if (status === 'loading') return <Loading label={t('common.loading')} />;
   if (!user) return <SignIn invited={!!invite} />;
-  return <Access key={user.uid + ':' + invite} invite={invite} />;
+  // Don't carry an owner's notifications into a different signed-in account.
+  return (
+    <ToastProvider key={user.uid}>
+      <Access key={invite} invite={invite} />
+    </ToastProvider>
+  );
 }
 
 type Session = { role: 'guest' | 'locked' | 'expired' | 'error' } | { role: 'owner'; tmdb: string };
@@ -107,17 +112,15 @@ export function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <ToastProvider>
-          {isFirebaseConfigured ? (
-            <BrowserRouter>
-              <AuthProvider>
-                <Gate />
-              </AuthProvider>
-            </BrowserRouter>
-          ) : (
-            <ConfigError />
-          )}
-        </ToastProvider>
+        {isFirebaseConfigured ? (
+          <BrowserRouter>
+            <AuthProvider>
+              <Gate />
+            </AuthProvider>
+          </BrowserRouter>
+        ) : (
+          <ConfigError />
+        )}
       </I18nProvider>
     </ThemeProvider>
   );

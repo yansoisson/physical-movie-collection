@@ -4,7 +4,7 @@ A self-hosted tracker for a physical Blu-ray and 4K UHD collection. It knows
 what is on your shelf, what is in each case, and every time you played it.
 
 The owner runs a private Firebase project on Blaze. Invited guests can browse
-a limited catalogue, keep a watchlist and ask to borrow films.
+the complete film catalogue, keep a watchlist and ask to borrow films.
 
 - **Shelf, not library.** A movie can be owned more than once, and each case
   records what is physically inside it: a 4K UHD disc, a Full HD Blu-ray, or a
@@ -35,9 +35,14 @@ borrowing requests, API keys and version history.
 
 - Each invitation works once and expires after seven days. Anyone holding
   an unused link can claim it with a verified Google account. Share privately.
-- Guests receive titles, year, synopsis, poster, runtime, directors, genres
+- Guests receive titles, release date, year, synopsis, poster, runtime, directors, genres
   and distinct disc formats. Personal notes, viewing data, copy details,
   purchases, loans, locations, the owner's wishlist and statistics stay private.
+- Guests can combine genre and format filters with free-text searches across
+  titles, years, genres and directors. They can sort by title, release date
+  or runtime in either direction. The print button opens the full catalogue
+  by default and offers the current selection when it is narrower. Both can
+  be saved as PDF through the browser's print dialog.
 - A watchlist is visible only to its guest. A request is visible to that guest
   and the owner. Requests are independent of availability and other guests.
   Revoking access deletes the guest profile and both lists.

@@ -72,10 +72,10 @@ on their own.
 }
 ```
 
-`combo` means one case holding two discs — a UHD _and_ a Blu-ray. It counts as
-two discs, and it satisfies a "4K" filter and a "Full HD" filter both, because
-it physically contains each. That rule lives in `movieHasFormat()` and is the
-one piece of format logic worth knowing.
+`combo` means one case holding two discs, a UHD and a Blu-ray.
+`movieHasFormat()` recognises both resolutions. In the catalogue,
+`formatBucket()` groups a combo case and two separate 4K and HD cases
+under the same exclusive “4K + Full HD” filter for guests and the owner.
 
 ## `watches/{watchId}`
 
@@ -164,6 +164,12 @@ fixed allowlist of public film properties. A guest has exactly one private
 Request timestamps are visible only to the owner. Access records, key hashes
 and invitations have no Firestore client permissions. Program keys have
 collection access and read-only access to the request list.
+
+The catalogue exposes the movie's `releaseDate` for chronological ordering.
+Guest filters use their own per-user session key. Guest print cards are built
+only from the public film data and include the title, poster, year, format and
+runtime. The guest renderer has no dependency on owner settings, private
+filters, disc counts, locations, viewing history or loan state.
 
 Each change reads `journal/head` in a transaction. The function or local MCP
 server records the previous value of each changed document, including a null

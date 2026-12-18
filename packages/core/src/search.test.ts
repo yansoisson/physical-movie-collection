@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_FILTER,
+  CATALOGUE_SORT_KEYS,
+  DEFAULT_CATALOGUE_FILTER,
+  activeCatalogueFilterCount,
+  filterCatalogue,
+  parseCatalogueFilter,
+  sortCatalogue,
   activeFilterCount,
   filterMovies,
   matchesQuery,
@@ -11,7 +17,7 @@ import {
 } from './search';
 import { bestFormat, discCount, formatBucket, isFullyLoanedOut, movieHasFormat } from './formats';
 import { makeCopy, makeMovie } from './test-fixtures';
-import type { DiscFormat } from './types';
+import type { DiscFormat, CatalogueMovie } from './types';
 
 describe('normalize', () => {
   it('folds diacritics and the sharp s', () => {
@@ -237,5 +243,81 @@ describe('parseFilter', () => {
     const parsed = parseFilter({ formats: ['4k', 'betamax', 7], genreIds: [28, 'x', null, 28] });
     expect(parsed.formats).toEqual(['4k']);
     expect(parsed.genreIds).toEqual([28]);
+  });
+});
+
+describe('public catalogue', () => {
+  const one: CatalogueMovie = {
+    id: 'a',
+    title: 'The Source',
+    titleDe: 'Die Quelle',
+    originalTitle: 'La Source',
+    year: 1998,
+    releaseDate: '1998-09-10',
+    runtime: 103,
+    genreIds: [28, 35],
+    directors: ['François Dupré'],
+    posterPath: null,
+    formats: ['hd', '4k'],
+  };
+  const two: CatalogueMovie = {
+    ...one,
+    id: 'b',
+    title: 'Alpha',
+    titleDe: null,
+    releaseDate: '1998-04-01',
+    runtime: 115,
+    genreIds: [18],
+    formats: ['hd'],
+  };
+  const three: CatalogueMovie = {
+    ...one,
+    id: 'c',
+    title: 'Echo',
+    titleDe: null,
+    releaseDate: null,
+    year: null,
+    runtime: null,
+    formats: ['combo'],
+  };
+  const films = [one, two, three];
+  const filter = (input: unknown) => filterCatalogue(films, parseCatalogueFilter(input), 'de');
+  it('only accepts film-based sort keys, even if stored state has been edited', () => {
+    expect(CATALOGUE_SORT_KEYS).toEqual(['title', 'releaseDate', 'runtime']);
+    for (const sort of ['watchCount', 'lastWatched', 'added', 'unknown']) {
+      expect(
+        parseCatalogueFilter({
+          sort,
+          watchState: 'watched',
+          loanState: 'loaned',
+          locationIds: ['home'],
+        }),
+      ).toEqual(DEFAULT_CATALOGUE_FILTER);
+    }
+  });
+  it('combines facets and normalises search tokens including German genre names', () => {
+    const active = { formats: ['combo'], genreIds: [35, 80], query: 'dupRe KOMODIE 1998' };
+    expect(filter(active)).toEqual([one]);
+    expect(activeCatalogueFilterCount(parseCatalogueFilter(active))).toBe(2);
+    expect(filter({ formats: ['hd'] })).toEqual([two]);
+    expect(filter({ formats: ['hd', 'combo'], genreIds: [18, 28] })).toEqual(films);
+    expect(filter({ query: 'quelle', genreIds: [18] })).toEqual([]);
+  });
+  it('matches the owner ordering on each public key, ignoring viewing and acquisition data', () => {
+    const owned = films.map((film, i) =>
+      makeMovie({ ...film, watchCount: 42 - i, addedAt: '2026-03-0' + (3 - i) }),
+    );
+    for (const sort of CATALOGUE_SORT_KEYS)
+      for (const dir of ['asc', 'desc'] as const) {
+        expect(sortCatalogue(films, sort, dir, 'de').map((m) => m.id)).toEqual(
+          sortMovies(owned, sort, dir, 'de').map((m) => m.id),
+        );
+      }
+    expect(sortCatalogue(films, 'title', 'asc', 'de')).toEqual([two, three, one]);
+    expect(sortCatalogue(films, 'releaseDate', 'asc', 'de')).toEqual([two, one, three]);
+    expect(sortCatalogue(films, 'releaseDate', 'desc', 'de')).toEqual([one, two, three]);
+    expect(sortCatalogue(films, 'runtime', 'desc', 'de')).toEqual([two, one, three]);
+    const yearOnly = { ...one, year: 1997, releaseDate: null };
+    expect(sortCatalogue([two, yearOnly], 'releaseDate', 'asc', 'de')).toEqual([yearOnly, two]);
   });
 });

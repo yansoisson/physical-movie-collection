@@ -8,8 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Invite-only Google guest access, a limited catalogue and private watchlists.
+- Invite-only Google guest access, a read-only catalogue and private watchlists.
   Guests can ask to borrow films without revealing availability or other requests.
+- Format and genre filters, public sort options and printing for guests.
+  Guests can save the full catalogue or the current selection as PDF.
 - Owner program keys for the [collection API](docs/API.md), including a read-only
   feed of active borrowing requests.
 - Transactional version history for the app, program keys and MCP. Restore by

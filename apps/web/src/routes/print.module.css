@@ -24,6 +24,14 @@
   border-bottom: 1px solid var(--line);
 }
 
+.scope {
+  margin: var(--s4) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  max-width: 32rem;
+}
+
 .status {
   flex: 1;
   /* Lets the row shrink on a phone instead of pushing the page sideways. */
@@ -61,7 +69,7 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -161,6 +169,19 @@
   white-space: nowrap;
 }
 
+@media screen and (max-width: 520px) {
+  .controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s2);
+  }
+
+  .status {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 /* --- On paper -------------------------------------------------------------- */
 
 @media print {
@@ -173,6 +194,10 @@
    * Force the light palette. The app follows the system theme, and a shelf
    * printed from dark mode would come out as pages of black ink.
    */
+  body:has(.page) {
+    background: #fff;
+  }
+
   .page {
     max-width: none;
     padding: 0;
@@ -180,7 +205,8 @@
     color: #000;
   }
 
-  .controls {
+  .controls,
+  .scope {
     display: none;
   }
 

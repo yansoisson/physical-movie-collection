@@ -615,3 +615,9 @@
   border: none;
   margin: 0;
 }
+
+@media print {
+  .toastRegion {
+    display: none;
+  }
+}

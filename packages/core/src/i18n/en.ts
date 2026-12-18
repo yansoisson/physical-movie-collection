@@ -13,10 +13,16 @@ export const en = {
     'This link has expired or has already been used. Ask the owner for a new invitation.',
   'guest.locked':
     'Open your invitation link or sign in with the Google account you used to accept it.',
+  'guest.films': '{count} films',
+  'guest.films_one': '{count} film',
+  'guest.filters': 'Filter and sort',
+  'print.scope': 'Print range',
+  'print.all': 'All films ({count})',
+  'print.selection': 'Selection ({count})',
   'guest.all': 'Film catalogue',
   'guest.watchlist': 'Watchlist',
   'guest.requests': 'Requests',
-  'guest.search': 'Title, year, genre or director',
+  'guest.search': 'Title, year, genre, director',
   'guest.empty': 'Your list is empty',
   'guest.browse': 'Explore films',
   'guest.requestHint':

@@ -2,21 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DEFAULT_FILTER,
-  DISC_FORMATS,
-  GENRES,
   SORT_KEYS,
   activeFilterCount,
   discCount,
   filterAndSortMovies,
-  genreName,
   loanedCopies,
   recommend,
   surpriseMe,
   type CollectionFilter,
-  type DiscFormat,
   type LoanState,
   type SortDirection,
-  type MessageKey,
   type SortKey,
   type WatchState,
 } from '@physical-movies/core';
@@ -27,29 +22,14 @@ import { RecommendationCard } from '../components/Recommendation';
 import { Sheet } from '../components/Sheet';
 import { Button, Chip, EmptyState, IconButton, SearchInput, Segmented } from '../components/ui';
 import { readStoredFilter, writeStoredFilter } from '../lib/filterStorage';
-import { useFormatLabels } from '../lib/labels';
+import { CollectionFilters, FormatChips } from './CollectionFilters';
 import { useScrollRestoration } from '../lib/useScrollRestoration';
 import styles from './collection.module.css';
-
-/**
- * Keyed by SortKey, so adding a sort to the core list fails the build here
- * until it has a label — a local copy of the key list silently dropped
- * "release date" off the sheet once already.
- */
-const SORT_LABEL: Record<SortKey, MessageKey> = {
-  title: 'sort.title',
-  added: 'sort.added',
-  releaseDate: 'sort.releaseDate',
-  lastWatched: 'sort.lastWatched',
-  watchCount: 'sort.watchCount',
-  runtime: 'sort.runtime',
-};
 
 export function Collection() {
   const { t, locale } = useI18n();
   const { movies, watches, settings, saveSettings } = useCollection();
   const navigate = useNavigate();
-  const formatLabels = useFormatLabels();
 
   // Seeded from the tab's remembered filter so that opening a movie and coming
   // back does not silently reset it.
@@ -97,15 +77,6 @@ export function Collection() {
     [movies],
   );
 
-  // Only offer genres that are actually on the shelf.
-  const availableGenres = useMemo(() => {
-    const present = new Set<number>();
-    for (const movie of movies) for (const id of movie.genreIds) present.add(id);
-    return [...present]
-      .filter((id) => id in GENRES)
-      .sort((a, b) => (genreName(a, locale) ?? '').localeCompare(genreName(b, locale) ?? ''));
-  }, [movies, locale]);
-
   const activeCount = activeFilterCount(filter);
   const patch = (next: Partial<CollectionFilter>) =>
     setLocalFilter((current) => ({ ...current, ...next }));
@@ -120,20 +91,6 @@ export function Collection() {
       locationIds: filter.locationIds.includes(id)
         ? filter.locationIds.filter((entry) => entry !== id)
         : [...filter.locationIds, id],
-    });
-
-  const toggleFormat = (format: DiscFormat) =>
-    patch({
-      formats: filter.formats.includes(format)
-        ? filter.formats.filter((entry) => entry !== format)
-        : [...filter.formats, format],
-    });
-
-  const toggleGenre = (id: number) =>
-    patch({
-      genreIds: filter.genreIds.includes(id)
-        ? filter.genreIds.filter((entry) => entry !== id)
-        : [...filter.genreIds, id],
     });
 
   const rollDice = () => {
@@ -196,15 +153,7 @@ export function Collection() {
           clearLabel={t('common.clear')}
         />
         <div className={styles.chips}>
-          {DISC_FORMATS.map((format) => (
-            <Chip
-              key={format}
-              selected={filter.formats.includes(format)}
-              onClick={() => toggleFormat(format)}
-            >
-              {formatLabels.long(format)}
-            </Chip>
-          ))}
+          <FormatChips formats={filter.formats} onChange={patch} />
           <Chip
             selected={filter.watchState === 'unwatched'}
             onClick={() =>
@@ -244,37 +193,18 @@ export function Collection() {
         <PosterGrid movies={visible} />
       )}
 
-      <Sheet
+      <CollectionFilters
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        title={t('filter.title')}
-        closeLabel={t('common.close')}
-        footer={
-          <>
-            <Button onClick={() => setLocalFilter({ ...DEFAULT_FILTER, query: filter.query })}>
-              {t('common.reset')}
-            </Button>
-            <Button variant="primary" onClick={() => setFiltersOpen(false)}>
-              {t('collection.results', { count: visible.length })}
-            </Button>
-          </>
-        }
+        onReset={() => setLocalFilter({ ...DEFAULT_FILTER, query: filter.query })}
+        movies={movies}
+        count={visible.length}
+        filter={filter}
+        sortKeys={SORT_KEYS}
+        onChange={patch}
+        onSort={setSort}
+        onDirection={setDirection}
       >
-        <div className={styles.filterGroup}>
-          <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('filter.format')}</span>
-          <div className={styles.filterOptions}>
-            {DISC_FORMATS.map((format) => (
-              <Chip
-                key={format}
-                selected={filter.formats.includes(format)}
-                onClick={() => toggleFormat(format)}
-              >
-                {formatLabels.long(format)}
-              </Chip>
-            ))}
-          </div>
-        </div>
-
         <div className={styles.filterGroup}>
           <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('filter.watchState')}</span>
           <Segmented<WatchState>
@@ -319,46 +249,7 @@ export function Collection() {
             </div>
           </div>
         )}
-
-        {availableGenres.length > 0 && (
-          <div className={styles.filterGroup}>
-            <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('filter.genres')}</span>
-            <div className={styles.filterOptions}>
-              {availableGenres.map((id) => (
-                <Chip
-                  key={id}
-                  selected={filter.genreIds.includes(id)}
-                  onClick={() => toggleGenre(id)}
-                >
-                  {genreName(id, locale)}
-                </Chip>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className={styles.filterGroup}>
-          <span className={`eyebrow ${styles.filterGroupTitle}`}>{t('collection.sort')}</span>
-          <div className={styles.sortRow}>
-            <div className={styles.filterOptions}>
-              {SORT_KEYS.map((key) => (
-                <Chip key={key} selected={filter.sort === key} onClick={() => setSort(key)}>
-                  {t(SORT_LABEL[key])}
-                </Chip>
-              ))}
-            </div>
-            <Segmented<SortDirection>
-              label={t('collection.sort')}
-              value={filter.direction}
-              onChange={setDirection}
-              options={[
-                { value: 'asc', label: t('sort.ascending') },
-                { value: 'desc', label: t('sort.descending') },
-              ]}
-            />
-          </div>
-        </div>
-      </Sheet>
+      </CollectionFilters>
 
       <Sheet
         open={surpriseOpen}
